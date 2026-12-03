@@ -50,6 +50,7 @@ html{scroll-behavior:smooth}
 .modal:not([hidden]){animation:mIn .4s var(--ease) both}@keyframes mIn{from{opacity:0}to{opacity:1}}
 .modal:not([hidden]) .sheet{animation:sIn .7s cubic-bezier(.16,1,.3,1) both}@keyframes sIn{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view .rv,.view .rv-i{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.rpl{display:none}html{scroll-behavior:auto}}
+@media (min-width:760px){body .tabs{left:50%;right:auto;width:min(560px,calc(100% - 32px));transform:translateX(-50%);bottom:16px;border:1px solid var(--line);border-radius:22px;padding:0 6px;box-shadow:0 20px 50px -20px #000}body .t-save{bottom:96px}}
 </style>
 </head>
 <body>
@@ -413,7 +414,7 @@ function renderNY(){if(!season())return;const t=now(),y=+t.date.slice(0,4),m=+t.
 function tilesD(sec){sec=Math.max(0,Math.floor(sec));const p=n=>String(n).padStart(2,'0'),d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s2=sec%60;
   return `<div class="tiles">${[[p(d),'дней'],[p(h),'часов'],[p(m),'минут'],[p(s2),'секунд']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
 // ---- snowfall: detailed hexagonal crystals in 4 depth layers, tumbling + rotating, frame-time based ----
-(()=>{const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.remove();return}
+(()=>{const c=$('#snow'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;   // calm = slow, no spin (for 'reduce motion')
   const dpr=Math.min(2,devicePixelRatio||1);let W,H,F=[],last=performance.now(),born=last,lastSY=scrollY,sv=0;
   const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
   // soft round dot (far layer / bokeh)
@@ -437,19 +438,23 @@ function tilesD(sec){sec=Math.max(0,Math.floor(sec));const p=n=>String(n).padSta
     {n:22,kind:'mid',v:[16,26],a:[.45,.75],sway:10,par:.1,spin:[.2,.6]},
     {n:9,kind:'near',v:[28,40],a:[.5,.78],sway:16,par:.18,spin:[.15,.45]},
     {n:3,kind:'bokeh',v:[44,58],a:[.12,.22],sway:22,par:.32,spin:[.1,.25]}];
-  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'};size();addEventListener('resize',size);
+  let colL=0,colR=0;const col=()=>{const a=document.querySelector('.app');if(a){const r=a.getBoundingClientRect();colL=r.left;colR=r.right}};
+  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';col()};setTimeout(col,500);size();addEventListener('resize',size);
   const k=Math.max(.7,Math.min(1.6,W*H/(390*844)));
-  for(const L of LAYERS)for(let i=0;i<Math.round(L.n*k);i++){const sp=L.kind==='dot'?dot(rnd(...L.r),false):pick(POOL[L.kind]);
+  for(const L of LAYERS){if(calm&&L.kind==='bokeh')continue;for(let i=0;i<Math.round(L.n*k*(calm?.55:1));i++){const sp=L.kind==='dot'?dot(rnd(...L.r),false):pick(POOL[L.kind]);
     F.push({L,sp,x:Math.random()*W,y:Math.random()*H,v:rnd(...L.v),a:rnd(...L.a),p:Math.random()*6.28,w:rnd(.4,.9),rot:Math.random()*6.28,
-      spin:L.spin?rnd(...L.spin)*(Math.random()<.5?-1:1):0,tilt:Math.random()*6.28,tw:rnd(.3,.8)})}
+      spin:L.spin&&!calm?rnd(...L.spin)*(Math.random()<.5?-1:1):0,tilt:calm?0:Math.random()*6.28,tw:calm?0:rnd(.3,.8)})}}
   const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
     if(!document.hidden&&season()){const fade=Math.min(1,(t-born)/1800),wind=Math.sin(t/7000)*12+Math.sin(t/2300)*4+Math.sin(t/900)*1.5,sy=scrollY;
       sv+=((sy-lastSY)/Math.max(dt,.001)-sv)*Math.min(1,dt*6);lastSY=sy;   // smoothed scroll velocity for a little inertia
       x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-      for(const f of F){const L=f.L;f.p+=dt*f.w;f.y+=(f.v-sv*L.par*.08)*dt;f.x+=(Math.sin(f.p)*L.sway*.6+wind*L.par*4)*dt;f.rot+=f.spin*dt;f.tilt+=f.tw*dt;
+      const sp=calm?.55:1,wide=W>760,dimIn=wide?.32:.72;
+      for(const f of F){const L=f.L;f.p+=dt*f.w;f.y+=(f.v*sp-sv*L.par*.08)*dt;f.x+=(Math.sin(f.p)*L.sway*.6+wind*L.par*4)*dt;f.rot+=f.spin*dt;f.tilt+=f.tw*dt;
         if(f.y>H+30){f.y=-30;f.x=Math.random()*W}if(f.y<-40)f.y=H+30;if(f.x>W+30)f.x=-30;if(f.x<-30)f.x=W+30;
         const yy=((f.y-sy*L.par)%(H+60)+H+60)%(H+60)-30,R=f.sp.R;
-        x.globalAlpha=f.a*fade*(.82+.18*Math.sin(f.p*1.7));
+        // over the text column flakes go see-through so they never fight with the content; full strength at the sides
+        const edge=Math.min(f.x-colL,colR-f.x),over=edge>0?Math.min(1,edge/60):0,dim=1-(1-dimIn)*over;
+        x.globalAlpha=f.a*fade*dim*(.82+.18*Math.sin(f.p*1.7));
         if(L.kind==='dot'){x.setTransform(dpr,0,0,dpr,f.x*dpr,yy*dpr);x.drawImage(f.sp.img,-R,-R,R*2,R*2)}
         else{const sx=.35+.65*Math.abs(Math.cos(f.tilt)),cs=Math.cos(f.rot),sn=Math.sin(f.rot);   // tumble (3D flip) + spin
           x.setTransform(cs*sx*dpr,sn*sx*dpr,-sn*dpr,cs*dpr,f.x*dpr,yy*dpr);x.drawImage(f.sp.img,-R,-R,R*2,R*2)}}
