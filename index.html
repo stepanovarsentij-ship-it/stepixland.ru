@@ -51,6 +51,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   background:radial-gradient(60% 45% at 50% 38%,rgba(150,110,255,.28),transparent 70%),radial-gradient(90% 60% at 50% 110%,rgba(255,59,71,.25),transparent 60%),linear-gradient(180deg,#0e0b1a,#0b0b0d);
   transition:opacity .7s var(--ease),transform .8s var(--ease),filter .7s var(--ease)}
 .splash.out{opacity:0;transform:scale(1.06);filter:blur(10px);pointer-events:none}
+.hstep{display:none}.hstep.on{display:block;animation:hIn .5s var(--ease) both}@keyframes hIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{display:grid;justify-items:start;gap:4px;text-align:left;padding:16px 14px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,#22222a,#16161b);color:var(--ink);transition:transform .35s var(--spring),border-color .3s,box-shadow .3s}
+.role:hover,.role:focus-visible{border-color:rgba(255,59,71,.6);box-shadow:0 10px 30px -14px var(--red)}.role:active{transform:scale(.96)}
+.role .ri{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,59,71,.15);margin-bottom:6px}
+.role svg{width:24px;height:24px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.role b{font:800 16px/1.2 Unbounded,sans-serif}.role small{color:var(--soft);font-size:12px;line-height:1.3}
+.hback{border:0;background:none;color:var(--soft);font-weight:700;font-size:14px;padding:6px}
+.herr{color:#ff8a92;font-size:14px;margin:0;min-height:0}.herr:empty{display:none}
+.tlink{display:block;margin:14px auto 0;border:0;background:none;color:var(--soft);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .splash[hidden],#teacherLink[hidden],.notice[hidden]{display:none!important}
 .splash .art{width:min(78vw,340px);aspect-ratio:300/290;animation:artIn 1s var(--spring) both}
 @keyframes artIn{from{opacity:0;transform:translateY(30px) scale(.86)}to{opacity:1;transform:none}}
@@ -246,14 +256,22 @@ label{font-size:13px;color:var(--soft);display:grid;gap:4px}
       <div class="acc"><div class="mrow" role="button" tabindex="0" aria-expanded="false"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><b>Приватность</b><small>Что хранится и где</small></div><span class="chev">›</span></div><div class="body"><div><p>Регистрации нет. Имя, отметки «сделано» и свои задания хранятся только на твоём телефоне — их никто не видит, даже староста. Сайт не собирает личные данные.</p></div></div></div>
       <div class="acc"><div class="mrow" role="button" tabindex="0" aria-expanded="false"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></span><div><b>Напоминания не приходят?</b><small>Проверь подписку на календарь</small></div><span class="chev">›</span></div><div class="body"><div><p>Открой «Настройки» → «Календарь» → «Учётные записи» → «Подписные календари» — там должен быть «Староста». Проверь, что в «Уведомлениях» включены уведомления Календаря.</p></div></div></div>
     </div>
-    <a class="btn ghost" id="teacherLink" href="admin.html" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Панель учителя</a>
+    <button class="tlink" id="teacherLink" type="button">Я учитель</button>
     <p class="note" id="upd" style="text-align:center"></p>
   </section>
   <datalist id="subjects"></datalist>
 </main>
 <div class="splash" id="splash" hidden><div class="aurora"></div><div class="stars" id="stars"></div><div class="art" id="splashArt"></div><div class="hi"><div class="kick">староста //</div><h2 id="splashHi"></h2><p id="splashSub"></p><small>нажми, чтобы продолжить</small></div></div>
-<div class="modal" id="hello" hidden><div class="sheet"><div class="hello-art" id="helloArt"></div><div class="kick">староста // привет</div><h3>Как тебя зовут?</h3><p>Я Стар — лис-староста этого сайта. Имя увидишь только ты — оно нужно, чтобы я здоровался и помнил твои отметки.</p>
-  <form class="f" id="helloForm"><input id="helloIn" maxlength="30" autocomplete="given-name" placeholder="Например, Иван" required><button class="btn">Войти</button></form></div></div>
+<div class="modal" id="hello" hidden><div class="sheet"><div class="hello-art" id="helloArt"></div>
+  <div class="hstep on" data-step="role"><div class="kick">староста // привет</div><h3>Кто ты?</h3><p>Я Стар — лис-староста этого сайта. Выбери, кто заходит, — и я покажу нужное.</p>
+    <div class="roles"><button type="button" class="role" data-role="student"><span class="ri"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/><path d="M22 9v6"/></svg></span><b>Ученик</b><small>Расписание, ДЗ, напоминания</small></button>
+    <button type="button" class="role" data-role="teacher"><span class="ri"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>Учитель</b><small>Вход по личному коду</small></button></div></div>
+  <div class="hstep" data-step="student"><div class="kick">староста // ученик</div><h3>Как тебя зовут?</h3><p>Имя увидишь только ты — оно нужно, чтобы я здоровался и помнил твои отметки.</p>
+    <form class="f" id="helloForm"><input id="helloIn" maxlength="30" autocomplete="given-name" placeholder="Например, Иван" required><button class="btn">Войти</button><button type="button" class="hback" data-back>← Назад</button></form></div>
+  <div class="hstep" data-step="teacher"><div class="kick">староста // учитель</div><h3>Вход для учителя</h3><p>Введите имя и личный код — его выдаёт староста класса.</p>
+    <form class="f" id="t_loginForm"><input id="t_lName" maxlength="40" autocomplete="username" placeholder="Имя и отчество" required><input id="t_lCode" type="password" autocomplete="current-password" placeholder="Личный код" required>
+    <p class="herr" id="t_lErr"></p><button class="btn" id="t_lBtn">Войти</button><button type="button" class="hback" data-back>← Назад</button></form></div>
+</div></div>
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(12,12,14,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:0 6px env(safe-area-inset-bottom);z-index:5}
 .tabs button{position:relative;border:0;background:none;min-height:64px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8d8d97;display:grid;place-items:center;gap:2px;padding-top:8px}
@@ -400,7 +418,7 @@ loadData();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadData();renderNow();renderDay()}});
 
 // ---- events ----
-function go(v){$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$$('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));scrollTo({top:0,behavior:'instant'});if(v==='day'){dayOff=0;renderDay()}}
+function go(v){$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$$('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));scrollTo({top:0,behavior:'instant'});if(v==='day'){dayOff=0;renderDay()}if(v==='teach'&&window.Teacher)Teacher.open()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.v)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,button'))go(t.dataset.go)});
 document.addEventListener('click',e=>{const r=e.target.closest('.acc .mrow');if(!r)return;const a=r.parentElement,open=!a.classList.contains('open');a.classList.toggle('open',open);r.setAttribute('aria-expanded',open)});
@@ -432,8 +450,15 @@ function splashSub(){const t=now(),ls=lessonsFor(t.date).filter(l=>!l.cancel),le
   const cur=left.find(l=>toMin(l.st)<=t.min),nx=left.find(l=>toMin(l.st)>t.min),room=l=>l.r?', каб. '+l.r:'';
   $('#splashSub').textContent=!(S.week&&Object.keys(S.week).length)?'Загружаю расписание…':!ls.length?'Сегодня уроков нет — отдыхай':cur?`Сейчас ${cur.s}${room(cur)} · до звонка ${Math.ceil(toMin(cur.en)-t.min)} мин`:nx?`${nx===ls[0]?'Первый урок':'Дальше'}: ${nx.s}${room(nx)} в ${nx.st}`:'Уроки на сегодня закончились'}
 if(window.Mascot)$('#helloArt').innerHTML=Mascot.svg('wave');
-try{if(localStorage.getItem('starosta_admin'))$('#teacherLink').hidden=false}catch(e){}
-if(!ME.name)$('#hello').hidden=false;else showSplash();
+function hello(step){$$('#hello .hstep').forEach(x=>x.classList.toggle('on',x.dataset.step===step));$('#hello').hidden=false;
+  const f=$(`#hello [data-step="${step}"] input`);if(f&&step!=='role')setTimeout(()=>f.focus(),60)}
+$('#hello').addEventListener('click',e=>{const r=e.target.closest('[data-role]');if(r)hello(r.dataset.role);if(e.target.closest('[data-back]'))hello('role');
+  if(e.target.id==='hello'&&ME.name)$('#hello').hidden=true});
+window.siteGo=go;window.siteHello=hello;window.siteName=()=>ME.name;
+window.siteSetName=v=>setName(v);window.siteCloseHello=()=>{$('#hello').hidden=true};
+window.siteApply=d=>{S={...S,...d};try{localStorage.setItem('starosta_data',JSON.stringify(d))}catch(e){}renderAll()};
+let isT=false;try{isT=!!localStorage.getItem('starosta_admin')}catch(e){}
+if(!ME.name&&!isT)hello('role');else showSplash();
 $('#calOpt').onclick=e=>{const b=e.target.closest('button');if(b){ME.al=+b.dataset.a;saveMe();renderMe()}};
 $('#calCopy').onclick=async()=>{const u=$('#calLink').dataset.https;try{await navigator.clipboard.writeText(u);$('#calCopy').textContent='Ссылка скопирована'}catch(e){$('#calHint').textContent='Ссылка: '+u}setTimeout(()=>$('#calCopy').textContent='Скопировать ссылку',2500)};
 $('#hwD').value=addDays(now().date,1);
@@ -441,5 +466,6 @@ $('#hwD').value=addDays(now().date,1);
 renderAll();setInterval(()=>{renderNow();renderNY()},1000);
 }
 </script>
+<script src="teacher.js"></script>
 </body>
 </html>
