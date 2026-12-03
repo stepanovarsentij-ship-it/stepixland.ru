@@ -43,12 +43,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .tabs button.on svg{animation:pop .5s var(--spring)}@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
 .tap{cursor:pointer}
 .tile b{transition:opacity .25s}
+.notice{position:relative;margin:0 0 14px;padding:14px 16px 14px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(255,59,71,.2),rgba(255,59,71,.06));border:1px solid rgba(255,59,71,.35);box-shadow:0 10px 30px -18px var(--red)}
+.notice .nk{font:600 10px/1 Unbounded,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff8a92}
+.notice p{margin:6px 0 0;white-space:pre-wrap;font-weight:600}
 /* splash */
 .splash{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:1fr auto;place-items:center;padding:calc(env(safe-area-inset-top) + 30px) 24px calc(env(safe-area-inset-bottom) + 40px);
   background:radial-gradient(60% 45% at 50% 38%,rgba(150,110,255,.28),transparent 70%),radial-gradient(90% 60% at 50% 110%,rgba(255,59,71,.25),transparent 60%),linear-gradient(180deg,#0e0b1a,#0b0b0d);
   transition:opacity .7s var(--ease),transform .8s var(--ease),filter .7s var(--ease)}
 .splash.out{opacity:0;transform:scale(1.06);filter:blur(10px);pointer-events:none}
-.splash[hidden]{display:none}
+.splash[hidden],#teacherLink[hidden],.notice[hidden]{display:none!important}
 .splash .art{width:min(78vw,340px);aspect-ratio:300/290;animation:artIn 1s var(--spring) both}
 @keyframes artIn{from{opacity:0;transform:translateY(30px) scale(.86)}to{opacity:1;transform:none}}
 .splash .hi{text-align:center;animation:rise .9s .25s var(--ease) both}
@@ -143,6 +146,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
   <section class="view on" id="v-now">
     <div class="kick">староста //</div><div class="ttl">Сейчас</div><div class="slider"></div>
+    <div class="notice" id="notice" hidden><span class="nk">объявление</span><p id="noticeT"></p></div>
     <div class="snowy"><div class="card hero" id="nowCard"></div></div>
     <div id="nextWrap"><div class="sec">Потом</div><div class="card tap" id="nextCard" data-go="day"></div></div>
     <div id="nyWrap" hidden><div class="sec">Новый год</div><div class="snowy"><div class="card ny" id="nyCard"></div></div></div>
@@ -242,6 +246,7 @@ label{font-size:13px;color:var(--soft);display:grid;gap:4px}
       <div class="acc"><div class="mrow" role="button" tabindex="0" aria-expanded="false"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><b>Приватность</b><small>Что хранится и где</small></div><span class="chev">›</span></div><div class="body"><div><p>Регистрации нет. Имя, отметки «сделано» и свои задания хранятся только на твоём телефоне — их никто не видит, даже староста. Сайт не собирает личные данные.</p></div></div></div>
       <div class="acc"><div class="mrow" role="button" tabindex="0" aria-expanded="false"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></span><div><b>Напоминания не приходят?</b><small>Проверь подписку на календарь</small></div><span class="chev">›</span></div><div class="body"><div><p>Открой «Настройки» → «Календарь» → «Учётные записи» → «Подписные календари» — там должен быть «Староста». Проверь, что в «Уведомлениях» включены уведомления Календаря.</p></div></div></div>
     </div>
+    <a class="btn ghost" id="teacherLink" href="admin.html" hidden style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Панель учителя</a>
     <p class="note" id="upd" style="text-align:center"></p>
   </section>
   <datalist id="subjects"></datalist>
@@ -339,7 +344,8 @@ function renderMe(){const n=ME.name||'Ученик';$('#meName').textContent=n;$
   $('#calLink').href='webcal://'+url;$('#calLink').dataset.https='https://'+url;
   $('#subjects').innerHTML=subjects().map(s=>`<option value="${esc(s)}">`).join('');
   if(S.updated)$('#upd').textContent='Расписание обновлено '+new Date(S.updated).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:S.tz})}
-function renderAll(){renderNow();renderDay();renderHW();renderMe();if(typeof renderDecor==='function'){renderDecor();renderNY()}}
+function renderNotice(){const n=S.notice,t=now().date,on=!!(n&&n.t&&(!n.until||t<=n.until));$('#notice').hidden=!on;if(on)$('#noticeT').textContent=n.t}
+function renderAll(){renderNotice();renderNow();renderDay();renderHW();renderMe();if(typeof renderDecor==='function'){renderDecor();renderNY()}}
 // ---- New Year decorations (shown Dec 1 – Jan 14) ----
 const season=()=>{const d=now().date,m=+d.slice(5,7),day=+d.slice(8,10);return m===12||(m===1&&day<=14)};
 function snowcapSVG(seed){let r=seed*9301+49297;const rnd=()=>((r=(r*9301+49297)%233280)/233280);
@@ -426,6 +432,7 @@ function splashSub(){const t=now(),ls=lessonsFor(t.date).filter(l=>!l.cancel),le
   const cur=left.find(l=>toMin(l.st)<=t.min),nx=left.find(l=>toMin(l.st)>t.min),room=l=>l.r?', каб. '+l.r:'';
   $('#splashSub').textContent=!(S.week&&Object.keys(S.week).length)?'Загружаю расписание…':!ls.length?'Сегодня уроков нет — отдыхай':cur?`Сейчас ${cur.s}${room(cur)} · до звонка ${Math.ceil(toMin(cur.en)-t.min)} мин`:nx?`${nx===ls[0]?'Первый урок':'Дальше'}: ${nx.s}${room(nx)} в ${nx.st}`:'Уроки на сегодня закончились'}
 if(window.Mascot)$('#helloArt').innerHTML=Mascot.svg('wave');
+try{if(localStorage.getItem('starosta_admin'))$('#teacherLink').hidden=false}catch(e){}
 if(!ME.name)$('#hello').hidden=false;else showSplash();
 $('#calOpt').onclick=e=>{const b=e.target.closest('button');if(b){ME.al=+b.dataset.a;saveMe();renderMe()}};
 $('#calCopy').onclick=async()=>{const u=$('#calLink').dataset.https;try{await navigator.clipboard.writeText(u);$('#calCopy').textContent='Ссылка скопирована'}catch(e){$('#calHint').textContent='Ссылка: '+u}setTimeout(()=>$('#calCopy').textContent='Скопировать ссылку',2500)};
