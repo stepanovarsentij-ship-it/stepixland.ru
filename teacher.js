@@ -226,7 +226,7 @@ $('#t_logout').onclick=()=>{if(isDirty()&&!confirm('Есть несохранё�
 // teacher.json хранит ключ GitHub, зашифрованный AES-GCM ключом из личного кода (PBKDF2, 600 000 итераций).
 const enc=new TextEncoder(),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
-async function unlock(name,code){const r=await fetch('teacher.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('nofile');
+async function unlock(name,code){if(!window.crypto||!crypto.subtle)throw new Error('insecure');const r=await fetch('teacher.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('nofile');
   const T=await r.json(),base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);let nameMiss=false;
   for(const e of T.entries||[]){try{const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(e.salt),iterations:T.iter||600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const P=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},k,ub(e.ct))));
@@ -239,7 +239,7 @@ if(lf)lf.onsubmit=async e=>{e.preventDefault();const name=$('#t_lName').value.tr
   try{const P=await unlock(name,code);AUTH={name:P.name,token:P.token};try{localStorage.setItem(KEY,JSON.stringify(AUTH))}catch(x){}
     $('#t_lCode').value='';if(window.siteSetName)window.siteSetName(P.name);if(window.siteCloseHello)window.siteCloseHello();setUI();
     if(window.siteGo)window.siteGo('teach');toast(`Здравствуйте, ${P.name}!`)}
-  catch(x){err.textContent=x.message==='name'?'Код верный, но имя не совпадает — проверьте написание.':x.message==='nofile'?'Вход для учителя ещё не настроен — обратитесь к старосте.':x.message==='code'?'Неверное имя или код.':'Нет связи. Проверьте интернет.'}
+  catch(x){err.textContent=x.message==='name'?'Код верный, но имя не совпадает — проверьте написание.':x.message==='nofile'?'Вход для учителя ещё не настроен — обратитесь к старосте.':x.message==='insecure'?'Откройте сайт по адресу https://stepixland.ru':x.message==='code'?'Неверное имя или код.':'Нет связи. Проверьте интернет.'}
   btn.disabled=false;btn.textContent='Войти'};
 if(link)link.onclick=()=>{if(AUTH)window.siteGo&&window.siteGo('teach');else openLogin()};
 
