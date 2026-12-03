@@ -28,14 +28,33 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+html{scroll-behavior:smooth}
+/* chunk-style reveal: blocks assemble as they scroll into view */
+.view .rv{opacity:0;transform:perspective(900px) translateY(26px) rotateX(9deg) scale(.965);filter:blur(7px);transform-origin:50% 0;
+  transition:opacity .65s var(--ease) var(--d,0ms),transform .85s cubic-bezier(.16,1,.3,1) var(--d,0ms),filter .6s var(--ease) var(--d,0ms)}
+.view .rv-i{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+.view .rv.in,.view .rv-i.in{opacity:1;transform:none;filter:none}
+.view .rv-now{transition:none!important}
+/* ripple + press + hover */
+.rpl{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 70%);transform:translate(-50%,-50%) scale(0);animation:rpl .65s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes rpl{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.btn,.role,.ghost,.t-ghost,.t-chip,.chip{-webkit-tap-highlight-color:transparent}
+.btn:active,.role:active,.ghost:active,.t-ghost:active,.t-chip:active,.seg button:active,.t-seg button:active,.t-tabs button:active,.tlink:active,.hback:active{transform:scale(.95)}
+.seg button,.t-seg button,.t-tabs button,.tlink,.hback{transition:transform .35s var(--spring),background-color .3s var(--ease),color .3s var(--ease)}
+.card.tap:active,.stats.tap:active{transform:scale(.975)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(255,59,71,.55)}
+  .card.tap:hover,.stats.tap:hover,.role:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(0,0,0,.9);border-color:rgba(255,255,255,.14)}
+  .tabs button:hover{color:#fff}}
+.modal:not([hidden]){animation:mIn .4s var(--ease) both}@keyframes mIn{from{opacity:0}to{opacity:1}}
+.modal:not([hidden]) .sheet{animation:sIn .7s cubic-bezier(.16,1,.3,1) both}@keyframes sIn{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view .rv,.view .rv-i{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.rpl{display:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <style>
 /* motion: Apple-like springy ease */
 :root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
-.view.on>*{animation:rise .6s var(--ease) both}
-.view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}.view.on>*:nth-child(4){animation-delay:.12s}
-.view.on>*:nth-child(5){animation-delay:.16s}.view.on>*:nth-child(6){animation-delay:.2s}.view.on>*:nth-child(n+7){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 .card,.stat,.btn,.seg button,.icon,.tabs button,.tile{transition:transform .35s var(--spring),background-color .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
 .btn:active,.seg button:active,.icon:active,.tap:active{transform:scale(.96)}
@@ -392,23 +411,69 @@ function renderNY(){if(!season())return;const t=now(),y=+t.date.slice(0,4),m=+t.
   $('#nyCard').innerHTML=bb+title;}
 function tilesD(sec){sec=Math.max(0,Math.floor(sec));const p=n=>String(n).padStart(2,'0'),d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s2=sec%60;
   return `<div class="tiles">${[[p(d),'дней'],[p(h),'часов'],[p(m),'минут'],[p(s2),'секунд']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
-// ---- snowfall: three depth layers, soft sprites, eased drift (frame-time based) ----
+// ---- snowfall: detailed hexagonal crystals in 4 depth layers, tumbling + rotating, frame-time based ----
 (()=>{const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.remove();return}
-  const dpr=Math.min(2,devicePixelRatio||1);let W,H,F=[],last=performance.now(),born=last;
-  const sprite=(r,soft)=>{const s=document.createElement('canvas'),R=Math.ceil(r*4*dpr);s.width=s.height=R*2;const g=s.getContext('2d'),gr=g.createRadialGradient(R,R,0,R,R,R);
-    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(soft?.25:.45,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(R,R,R,0,6.283);g.fill();return s};
-  const LAYERS=[{n:34,r:[.6,1.1],v:[8,14],a:[.25,.45],sway:6,par:.04,soft:false},{n:22,r:[1.2,2],v:[16,26],a:[.4,.65],sway:10,par:.1,soft:false},{n:10,r:[2.2,3.2],v:[30,44],a:[.22,.38],sway:16,par:.2,soft:true}];
-  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const dpr=Math.min(2,devicePixelRatio||1);let W,H,F=[],last=performance.now(),born=last,lastSY=scrollY,sv=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+  // soft round dot (far layer / bokeh)
+  const dot=(r,soft)=>{const R=Math.ceil(r*4),s=document.createElement('canvas');s.width=s.height=R*2*dpr;const g=s.getContext('2d');g.scale(dpr,dpr);
+    const gr=g.createRadialGradient(R,R,0,R,R,R);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(soft?.2:.4,'rgba(235,244,255,.8)');gr.addColorStop(1,'rgba(235,244,255,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(R,R,R,0,6.283);g.fill();return{img:s,R}};
+  // six-armed dendrite crystal; detail = number of side-branch pairs per arm
+  const crystal=(L,detail,blur)=>{const pad=Math.ceil(L*.45+4),R=L+pad,s=document.createElement('canvas');s.width=s.height=Math.ceil(R*2*dpr);const g=s.getContext('2d');
+    g.scale(dpr,dpr);g.translate(R,R);if(blur&&'filter' in g)g.filter=`blur(${blur}px)`;g.lineCap='round';g.lineJoin='round';
+    const br=Array.from({length:detail},(_,j)=>({p:.26+j*(.58/Math.max(1,detail))+rnd(-.04,.04),l:(.42-j*.09)*rnd(.8,1.15)})),tip=Math.random()<.5,lw=Math.max(.9,L*.075);
+    const arms=()=>{for(let k=0;k<6;k++){g.save();g.rotate(k*Math.PI/3);g.beginPath();g.moveTo(L*.12,0);g.lineTo(L,0);
+      for(const b of br){const px=L*b.p,ln=L*b.l;g.moveTo(px,0);g.lineTo(px+ln*.5,-ln*.866);g.moveTo(px,0);g.lineTo(px+ln*.5,ln*.866)}g.stroke();
+      if(tip){g.beginPath();g.moveTo(L*.86,0);g.lineTo(L*.93,-L*.05);g.lineTo(L,0);g.lineTo(L*.93,L*.05);g.closePath();g.fill()}g.restore()}
+      g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;g[k?'lineTo':'moveTo'](Math.cos(a)*L*.17,Math.sin(a)*L*.17)}g.closePath();g.stroke()};
+    g.shadowColor='rgba(190,220,255,.95)';g.shadowBlur=L*.35;g.strokeStyle='rgba(205,228,255,.75)';g.fillStyle='rgba(205,228,255,.75)';g.lineWidth=lw*1.5;arms();
+    g.shadowBlur=0;g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=lw*.7;arms();
+    g.beginPath();g.arc(0,0,L*.07,0,6.283);g.fill();return{img:s,R}};
+  const POOL={mid:Array.from({length:6},()=>crystal(rnd(4,6),1)),near:Array.from({length:8},()=>crystal(rnd(9,13),3)),bokeh:Array.from({length:3},()=>crystal(rnd(16,22),2,1.6))};
+  const LAYERS=[
+    {n:42,kind:'dot',r:[.6,1.2],v:[9,15],a:[.25,.5],sway:6,par:.04},
+    {n:22,kind:'mid',v:[16,26],a:[.45,.75],sway:10,par:.1,spin:[.2,.6]},
+    {n:9,kind:'near',v:[28,40],a:[.5,.78],sway:16,par:.18,spin:[.15,.45]},
+    {n:3,kind:'bokeh',v:[44,58],a:[.12,.22],sway:22,par:.32,spin:[.1,.25]}];
   const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'};size();addEventListener('resize',size);
-  for(const L of LAYERS)for(let i=0;i<L.n;i++){const r=rnd(...L.r);F.push({L,x:Math.random()*W,y:Math.random()*H,r,v:rnd(...L.v),a:rnd(...L.a),p:Math.random()*6.28,w:rnd(.4,.9),img:sprite(r,L.soft)})}
+  const k=Math.max(.7,Math.min(1.6,W*H/(390*844)));
+  for(const L of LAYERS)for(let i=0;i<Math.round(L.n*k);i++){const sp=L.kind==='dot'?dot(rnd(...L.r),false):pick(POOL[L.kind]);
+    F.push({L,sp,x:Math.random()*W,y:Math.random()*H,v:rnd(...L.v),a:rnd(...L.a),p:Math.random()*6.28,w:rnd(.4,.9),rot:Math.random()*6.28,
+      spin:L.spin?rnd(...L.spin)*(Math.random()<.5?-1:1):0,tilt:Math.random()*6.28,tw:rnd(.3,.8)})}
   const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
-    if(!document.hidden&&season()){const fade=Math.min(1,(t-born)/1600),wind=Math.sin(t/7000)*12+Math.sin(t/2300)*4,sy=scrollY;
-      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(dpr,0,0,dpr,0,0);
-      for(const f of F){f.p+=dt*f.w;f.y+=f.v*dt;f.x+=(Math.sin(f.p)*f.L.sway*.6+wind*f.L.par*4)*dt;
-        if(f.y>H+10){f.y=-10;f.x=Math.random()*W}if(f.x>W+10)f.x=-10;if(f.x<-10)f.x=W+10;
-        const yy=((f.y-sy*f.L.par)%(H+20)+H+20)%(H+20)-10,R=f.r*4;
-        x.globalAlpha=f.a*fade*(.85+.15*Math.sin(f.p*1.7));x.drawImage(f.img,f.x-R,yy-R,R*2,R*2)}x.globalAlpha=1}
+    if(!document.hidden&&season()){const fade=Math.min(1,(t-born)/1800),wind=Math.sin(t/7000)*12+Math.sin(t/2300)*4+Math.sin(t/900)*1.5,sy=scrollY;
+      sv+=((sy-lastSY)/Math.max(dt,.001)-sv)*Math.min(1,dt*6);lastSY=sy;   // smoothed scroll velocity for a little inertia
+      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+      for(const f of F){const L=f.L;f.p+=dt*f.w;f.y+=(f.v-sv*L.par*.08)*dt;f.x+=(Math.sin(f.p)*L.sway*.6+wind*L.par*4)*dt;f.rot+=f.spin*dt;f.tilt+=f.tw*dt;
+        if(f.y>H+30){f.y=-30;f.x=Math.random()*W}if(f.y<-40)f.y=H+30;if(f.x>W+30)f.x=-30;if(f.x<-30)f.x=W+30;
+        const yy=((f.y-sy*L.par)%(H+60)+H+60)%(H+60)-30,R=f.sp.R;
+        x.globalAlpha=f.a*fade*(.82+.18*Math.sin(f.p*1.7));
+        if(L.kind==='dot'){x.setTransform(dpr,0,0,dpr,f.x*dpr,yy*dpr);x.drawImage(f.sp.img,-R,-R,R*2,R*2)}
+        else{const sx=.35+.65*Math.abs(Math.cos(f.tilt)),cs=Math.cos(f.rot),sn=Math.sin(f.rot);   // tumble (3D flip) + spin
+          x.setTransform(cs*sx*dpr,sn*sx*dpr,-sn*dpr,cs*dpr,f.x*dpr,yy*dpr);x.drawImage(f.sp.img,-R,-R,R*2,R*2)}}
+      x.setTransform(1,0,0,1,0,0);x.globalAlpha=1}
     else x.clearRect(0,0,c.width,c.height);requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
+// ---- chunk reveal: blocks fade/assemble in as they enter the viewport; replays on tab switch ----
+const RV_OUT='.view .ttl,.view .kick,.view .slider,.view .sec,.view .snowy,.view .notice,.view .card:not(.snowy .card),.view .stats,.view .tiles,.view .acc,.view .daynav,.view .t-tabs,.view .t-chips,.view .t-dayh,.view .t-sub,.view .tlink',
+      RV_IN='.view .les,.view .hwi,.view .stat,.view .tile,.view .t-hwi,.view .t-slot';
+let viewShownAt=performance.now();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealIO=new IntersectionObserver(es=>{const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+  vis.forEach((e,i)=>{const el=e.target;revealIO.unobserve(el);el.style.setProperty('--d',Math.min(i,10)*55+'ms');el.classList.add('in');
+    setTimeout(()=>{el.classList.remove('rv','rv-i','in');el.style.removeProperty('--d')},950+Math.min(i,10)*55)})},{rootMargin:'0px 0px -4% 0px',threshold:.04});
+function tagReveal(){if(RM)return;const fresh=performance.now()-viewShownAt<1400;
+  for(const [sel,cls] of [[RV_OUT,'rv'],[RV_IN,'rv-i']])for(const el of document.querySelectorAll(sel)){if(el.dataset.rvd)continue;el.dataset.rvd=1;
+    if(!el.closest('.view.on'))continue;const r=el.getBoundingClientRect(),onScreen=r.top<innerHeight&&r.bottom>0;
+    if(!fresh&&onScreen)continue;          // re-rendered content already on screen: no flicker
+    el.classList.add(cls,'rv-now');void el.offsetWidth;el.classList.remove('rv-now');revealIO.observe(el)}}
+function replayReveal(){viewShownAt=performance.now();document.querySelectorAll('.view [data-rvd]').forEach(el=>{delete el.dataset.rvd;el.classList.remove('rv','rv-i','in')});tagReveal()}
+let rvQ=0;new MutationObserver(()=>{if(!rvQ)rvQ=requestAnimationFrame(()=>{rvQ=0;tagReveal()})}).observe(document.body,{childList:true,subtree:true});
+// ripple on press
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.role,.ghost,.t-ghost,.t-chip,.seg button,.t-seg button,.t-tabs button,.tabs button');if(!b||RM)return;
+  const r=b.getBoundingClientRect(),cs=getComputedStyle(b);if(cs.position==='static')b.style.position='relative';if(cs.overflow!=='hidden')b.style.overflow='hidden';
+  const d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rpl';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;
+  b.appendChild(sp);setTimeout(()=>sp.remove(),700)},{passive:true});
 // ---- data: shared class schedule from data.json (cached for offline) ----
 try{const c=JSON.parse(localStorage.getItem('starosta_data')||'null');if(c)S={...S,...c}}catch(e){}
 async function loadData(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
@@ -418,7 +483,7 @@ loadData();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadData();renderNow();renderDay()}});
 
 // ---- events ----
-function go(v){$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$$('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));scrollTo({top:0,behavior:'instant'});if(v==='day'){dayOff=0;renderDay()}if(v==='teach'&&window.Teacher)Teacher.open()}
+function go(v){$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$$('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));scrollTo({top:0,behavior:'instant'});replayReveal();if(v==='day'){dayOff=0;renderDay()}if(v==='teach'&&window.Teacher)Teacher.open()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('on'))go(b.dataset.v)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,button'))go(t.dataset.go)});
 document.addEventListener('click',e=>{const r=e.target.closest('.acc .mrow');if(!r)return;const a=r.parentElement,open=!a.classList.contains('open');a.classList.toggle('open',open);r.setAttribute('aria-expanded',open)});
@@ -444,7 +509,7 @@ function showSplash(){if(!window.Mascot)return;const sp=$('#splash'),sc=pickScen
   $('#splashArt').innerHTML=Mascot.svg(sc);$('#splashHi').textContent=`${greet()}, ${ME.name}!`;splashSub();
   $('#stars').innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*60}%;animation-delay:-${(Math.random()*3).toFixed(2)}s"></i>`).join('');
   sp.hidden=false;sp.classList.remove('out');let gone=false;
-  const close=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.hidden=true,750)};
+  const close=()=>{if(gone)return;gone=true;sp.classList.add('out');replayReveal();setTimeout(()=>sp.hidden=true,750)};
   sp.onclick=close;setTimeout(close,3400)}
 function splashSub(){const t=now(),ls=lessonsFor(t.date).filter(l=>!l.cancel),left=ls.filter(l=>toMin(l.en)>t.min);
   const cur=left.find(l=>toMin(l.st)<=t.min),nx=left.find(l=>toMin(l.st)>t.min),room=l=>l.r?', каб. '+l.r:'';
