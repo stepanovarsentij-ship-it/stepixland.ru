@@ -707,7 +707,9 @@ function hello(step){$$('#hello .hstep').forEach(x=>x.classList.toggle('on',x.da
   const f=$(`#hello [data-step="${step}"] input`);if(f&&step!=='role')setTimeout(()=>f.focus(),60)}
 $('#hello').addEventListener('click',e=>{const r=e.target.closest('[data-role]');if(r)hello(r.dataset.role);if(e.target.closest('[data-back]'))hello('role');
   if(e.target.id==='hello'&&ME.name)$('#hello').hidden=true});
-window.siteGo=go;window.siteHello=hello;window.siteName=()=>ME.name;
+window.siteGo=go;
+window.siteNextFirst=()=>{const t=now();for(let i=0;i<8;i++){const d=addDays(t.date,i),ls=lessonsFor(d).filter(l=>!l.cancel);if(!ls.length)continue;const f=ls[0];if(i===0&&t.min>toMin(ls[ls.length-1].en))continue;return{date:d,i,st:f.st,s:f.s,r:f.r,n:f.n,wd:WD[wdOf(d)].toLowerCase()}}return null};
+window.siteSchool=()=>S.school||null;window.siteHello=hello;window.siteName=()=>ME.name;
 window.siteSetName=v=>setName(v);window.siteCloseHello=()=>{$('#hello').hidden=true};
 window.siteApply=d=>{S={...S,...d};try{localStorage.setItem('starosta_data',JSON.stringify(d))}catch(e){}renderAll()};
 let isT=false;try{isT=!!localStorage.getItem('starosta_admin')}catch(e){}
@@ -720,5 +722,6 @@ setDMode(dMode);renderAll();setInterval(()=>{renderNow();renderNY();renderTL()},
 }
 </script>
 <script src="teacher.js"></script>
+<script src="road.js"></script>
 </body>
 </html>
