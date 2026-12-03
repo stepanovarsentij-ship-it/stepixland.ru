@@ -28,6 +28,10 @@ def lessons_for(day):
         l['chg'] = c['t']
     return sorted([l for l in out if not l.get('cancel')], key=lambda x: x['n'])
 
+import re
+TEST_RE = re.compile(r'контрольн|проверочн|самостоятельн|зач[её]т|диктант|\bтест|экзамен|\bвпр\b', re.I)
+def is_test(h): return bool(h.get('test')) or bool(TEST_RE.search(h.get('t', '')))
+
 def esc(s): return str(s).replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
 def utc(day, hm):
     h, m = map(int, hm.split(':'))
@@ -47,6 +51,11 @@ def build(alarm):
          'X-WR-CALNAME:Староста — уроки', 'X-WR-TIMEZONE:' + str(TZ), 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H']
     for k in range(DAYS):
         day = today + dt.timedelta(days=k); ls = lessons_for(day)
+        # контрольные: reminder the evening before at 19:00
+        for h in [h for h in D.get('hw', []) if h['d'] == (day + dt.timedelta(days=1)).isoformat() and is_test(h)]:
+            L += ['BEGIN:VEVENT', f"UID:test-{h.get('id', h['s'])}-{h['d']}@stepixland.ru", f'DTSTAMP:{stamp}', f'DTSTART:{utc(day, "19:00")}', f'DTEND:{utc(day, "19:15")}',
+                  f"SUMMARY:{esc('Завтра контрольная: ' + h['s'])}", f"DESCRIPTION:{esc(h['t'])}", 'TRANSP:TRANSPARENT',
+                  'BEGIN:VALARM', 'ACTION:DISPLAY', f"DESCRIPTION:{esc('Завтра контрольная: ' + h['s'])}", 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']
         if not ls: continue
         hwd = [h for h in D.get('hw', []) if h['d'] == day.isoformat()]
         if D.get('morning'):

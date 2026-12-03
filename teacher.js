@@ -39,6 +39,10 @@ const css=document.createElement('style');css.textContent=`
 .t-hwi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}.t-hwi:first-of-type{border-top:0;padding-top:0}
 .t-hwi b{font-weight:800}.t-hwi p{grid-column:1/-1;margin:0;color:#d7d7de;font-size:15px;white-space:pre-wrap}
 .t-acts{display:flex;gap:6px}
+.t-check{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#0f0f12;cursor:pointer}
+#v-teach .t-check input{width:22px;height:22px;min-height:0;padding:0;margin:1px 0 0;accent-color:var(--red);flex:none}
+.t-check b{display:block;font-weight:800;font-size:14px}.t-check small{color:var(--soft);font-size:12px}
+.t-tt{display:inline-block;background:rgba(255,59,71,.16);color:#ff8a92;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:2px}
 .t-mini{border:1px solid var(--line);background:#0f0f12;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ink);transition:transform .3s var(--spring),background .25s}
 .t-mini.warn{background:var(--red);border-color:var(--red);color:#fff}
 .t-dayh{font:800 12px/1 Unbounded,sans-serif;color:var(--soft);margin:18px 0 10px;letter-spacing:.06em}
@@ -74,6 +78,7 @@ sec.innerHTML=`<div class="kick">староста // учитель</div><div cl
     <label class="t-lbl" for="t_hwS">Предмет</label><input id="t_hwS" list="t_subjects" required autocomplete="off">
     <label class="t-lbl" for="t_hwD">К какому дню</label><input id="t_hwD" type="date" required>
     <label class="t-lbl" for="t_hwT">Задание</label><textarea id="t_hwT" required placeholder="Например: §12, упр. 3–5"></textarea>
+    <label class="t-check"><input type="checkbox" id="t_hwTest"><span><b>Контрольная / проверочная</b><small>У учеников появится отсчёт и напоминание накануне в 19:00</small></span></label>
     <div class="t-row" style="margin-top:12px"><button class="btn" id="t_hwBtn">Добавить</button><button type="button" class="t-ghost" id="t_hwCancel" hidden>Отмена</button></div></form>
   <div class="t-chips" id="t_hwF"><button class="t-chip on" data-f="up">Ближайшие</button><button class="t-chip" data-f="all">Все</button></div>
   <div id="t_hwList"></div>
@@ -176,19 +181,19 @@ $('#t_dReset').onclick=()=>{D.changes=D.changes.filter(c=>c.d!==day);renderDay()
 
 // ---------- homework ----------
 function nextDateOf(s){const t=today();for(let i=1;i<15;i++){const d=addDays(t,i);if(baseLessons(d).some(l=>l.s.toLowerCase()===s.toLowerCase()))return d}return addDays(t,1)}
-function resetHwForm(){editId=null;$('#t_hwForm').reset();$('#t_hwMode').textContent='новое задание';$('#t_hwBtn').textContent='Добавить';$('#t_hwCancel').hidden=true}
+function resetHwForm(){editId=null;$('#t_hwForm').reset();$('#t_hwTest').checked=false;$('#t_hwMode').textContent='новое задание';$('#t_hwBtn').textContent='Добавить';$('#t_hwCancel').hidden=true}
 function renderHW(){const t=today(),items=D.hw.filter(h=>hwF==='all'||h.d>=t).sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s,'ru'));
   if(!items.length){$('#t_hwList').innerHTML='<div class="card"><p class="t-hint" style="margin:0">Пока нет заданий.</p></div>';return}
   const g={};items.forEach(h=>(g[h.d]=g[h.d]||[]).push(h));
-  $('#t_hwList').innerHTML=Object.entries(g).map(([d,a])=>`<div class="t-dayh">${(WD[wdOf(d)]+', '+human(d)).toUpperCase()}</div><div class="card">${a.map(h=>`<div class="t-hwi"><b>${esc(h.s)}</b><div class="t-acts"><button class="t-mini" data-ed="${esc(h.id)}">Изменить</button><button class="t-mini" data-rm="${esc(h.id)}">Удалить</button></div><p>${esc(h.t)}</p></div>`).join('')}</div>`).join('')}
+  $('#t_hwList').innerHTML=Object.entries(g).map(([d,a])=>`<div class="t-dayh">${(WD[wdOf(d)]+', '+human(d)).toUpperCase()}</div><div class="card">${a.map(h=>`<div class="t-hwi"><b>${esc(h.s)}${h.test?'<span class="t-tt">контрольная</span>':''}</b><div class="t-acts"><button class="t-mini" data-ed="${esc(h.id)}">Изменить</button><button class="t-mini" data-rm="${esc(h.id)}">Удалить</button></div><p>${esc(h.t)}</p></div>`).join('')}</div>`).join('')}
 $('#t_hwS').addEventListener('change',()=>{const s=$('#t_hwS').value.trim();if(s&&!editId)$('#t_hwD').value=nextDateOf(s)});
-$('#t_hwForm').onsubmit=e=>{e.preventDefault();const s=$('#t_hwS').value.trim(),d=$('#t_hwD').value,t=$('#t_hwT').value.trim();if(!s||!d||!t)return;
-  if(editId){const h=D.hw.find(x=>x.id===editId);if(h)Object.assign(h,{s,d,t})}else D.hw.push({id:'t'+Date.now().toString(36),s,d,t,done:false});
+$('#t_hwForm').onsubmit=e=>{e.preventDefault();const s=$('#t_hwS').value.trim(),d=$('#t_hwD').value,t=$('#t_hwT').value.trim(),test=$('#t_hwTest').checked;if(!s||!d||!t)return;
+  if(editId){const h=D.hw.find(x=>x.id===editId);if(h){Object.assign(h,{s,d,t});if(test)h.test=true;else delete h.test}}else D.hw.push({id:'t'+Date.now().toString(36),s,d,t,done:false,...(test?{test:true}:{})});
   const was=!!editId;resetHwForm();renderHW();dirty();toast(was?'Задание изменено — не забудьте сохранить':'Задание добавлено — не забудьте сохранить')};
 $('#t_hwCancel').onclick=resetHwForm;
 $('#t_hwF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;hwF=b.dataset.f;$$('#t_hwF .t-chip').forEach(x=>x.classList.toggle('on',x===b));renderHW()};
 $('#t_hwList').addEventListener('click',e=>{const ed=e.target.dataset.ed,rm=e.target.dataset.rm;
-  if(ed){const h=D.hw.find(x=>x.id===ed);if(!h)return;editId=ed;$('#t_hwS').value=h.s;$('#t_hwD').value=h.d;$('#t_hwT').value=h.t;$('#t_hwMode').textContent='правка задания';$('#t_hwBtn').textContent='Готово';$('#t_hwCancel').hidden=false;$('#t_hwForm').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(ed){const h=D.hw.find(x=>x.id===ed);if(!h)return;editId=ed;$('#t_hwS').value=h.s;$('#t_hwD').value=h.d;$('#t_hwT').value=h.t;$('#t_hwTest').checked=!!h.test;$('#t_hwMode').textContent='правка задания';$('#t_hwBtn').textContent='Готово';$('#t_hwCancel').hidden=false;$('#t_hwForm').scrollIntoView({behavior:'smooth',block:'start'})}
   if(rm){const b=e.target;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Точно?';setTimeout(()=>{b.classList.remove('warn');b.textContent='Удалить'},3000);return}
     D.hw=D.hw.filter(x=>x.id!==rm);if(editId===rm)resetHwForm();renderHW();dirty()}});
 
