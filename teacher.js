@@ -128,6 +128,24 @@ sec.innerHTML = `<div class="kick" id="t_kick">староста // панель<
     <div class="t-row" style="margin-top:12px"><button class="btn" id="t_eBtn">Добавить</button><button type="button" class="t-ghost" id="t_eCancel" hidden>Отмена</button></div></form>
   <div class="t-dayh">ПРЕДСТОЯЩИЕ</div><div class="card" id="t_eList"></div>
 </div>
+<div class="tview" id="t_v-polls">
+  <form class="card" id="t_pForm"><div class="kick" style="margin-bottom:12px">новый опрос</div>
+    <label class="t-lbl" for="t_pQ">Вопрос</label><input id="t_pQ" required maxlength="140" placeholder="Например: Куда поедем на экскурсию?">
+    <label class="t-lbl" for="t_pO">Варианты — каждый с новой строки (2–6)</label><textarea id="t_pO" required placeholder="Музей&#10;Каток&#10;Кино"></textarea>
+    <label class="t-lbl" for="t_pU">Голосование до (включительно)</label><input id="t_pU" type="date">
+    <p class="t-hint">Голос — один с устройства, ученик может передумать. Все видят только проценты.</p>
+    <div class="t-row" style="margin-top:12px"><button class="btn">Создать опрос</button></div></form>
+  <div class="t-dayh">ОПРОСЫ</div><div class="card" id="t_pList"></div>
+</div>
+<div class="tview" id="t_v-duty">
+  <form class="card" id="t_yForm"><div class="kick" style="margin-bottom:12px">дежурство в столовой</div>
+    <label class="t-lbl" for="t_yN">Кто дежурит в столовой — по очереди, каждый с новой строки</label><textarea id="t_yN" style="min-height:140px" placeholder="Иванов Иван&#10;Петрова Маша"></textarea>
+    <div class="t-row"><div><label class="t-lbl" for="t_yP">Дежурных в день</label><input id="t_yP" type="number" min="1" max="4" value="2"></div><div><label class="t-lbl" for="t_yS">Начиная с</label><input id="t_yS" type="date"></div></div>
+    <p class="t-hint">Очередь идёт только по учебным дням. Если кто-то заболел — поставьте замену на конкретный день ниже.</p>
+    <div class="t-row" style="margin-top:12px"><button class="btn">Применить</button></div></form>
+  <div class="card"><div class="t-lbl" style="margin-top:0">Замена на день</div><div class="t-row"><input id="t_yOD" type="date"><input id="t_yON" placeholder="Кто дежурит, через запятую"></div><div class="t-row" style="margin-top:8px"><button class="t-ghost" id="t_yOB" type="button">${I('plus')} Поставить замену</button></div></div>
+  <div class="t-dayh">БЛИЖАЙШИЕ ДНИ</div><div class="card" id="t_yPrev"></div>
+</div>
 <div class="tview" id="t_v-log">
   <div class="t-chips" id="t_lF"><button class="t-chip on" data-m="0">Все действия</button><button class="t-chip" data-m="1">Только мои</button></div>
   <div class="card" id="t_logList"></div>
@@ -163,7 +181,7 @@ const b64enc = s => { const b = new TextEncoder().encode(s); let o = ''; for (le
 const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const hdr = () => ({ Authorization: 'Bearer ' + AUTH.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
 function migrate(d) {
-  d.changes = d.changes || []; d.hw = d.hw || []; d.week = d.week || {}; d.notices = d.notices || []; d.events = d.events || []; d.log = d.log || [];
+  d.changes = d.changes || []; d.hw = d.hw || []; d.week = d.week || {}; d.notices = d.notices || []; d.events = d.events || []; d.log = d.log || []; d.polls = d.polls || [];
   if (d.notice && d.notice.t) { d.notices.unshift({ id: 'n_legacy', t: d.notice.t, ...(d.notice.until ? { until: d.notice.until } : {}), at: d.updated || stamp(), by: '—' }) }
   delete d.notice; return d;
 }
@@ -189,12 +207,14 @@ function diffLog(O, N) {
   const oe = byId(O.events), ne = byId(N.events);
   for (const e of N.events) { const o = oe[e.id]; if (!o) out.push(`${KINDS[e.kind] ? KINDS[e.kind][0].toLowerCase() : 'событие'}: «${e.title}» ${human(e.d)}${e.remind ? ' (с напоминанием)' : ''}`); else if (JSON.stringify(o) !== JSON.stringify(e)) out.push(`изменил(а) событие «${e.title}»`) }
   for (const e of O.events || []) if (!ne[e.id] && e.d >= addDays(today(), -30)) out.push(`удалил(а) событие «${e.title}»`);
+  const op = byId(O.polls), np = byId(N.polls); for (const p of N.polls || []) if (!op[p.id]) out.push(`опрос: «${p.q}»`); for (const p of O.polls || []) if (!np[p.id]) out.push(`убрал(а) опрос «${p.q}»`);
+  if (JSON.stringify(O.duty || null) !== JSON.stringify(N.duty || null)) out.push('обновил(а) дежурство в столовой');
   return out;
 }
 async function push() {
   const t = today(), O = JSON.parse(ORIG);
   D.changes = D.changes.filter(c => c.d >= addDays(t, -14)); D.hw = D.hw.filter(h => h.d >= addDays(t, -60));
-  D.notices = D.notices.filter(n => n.t && !(n.until && n.until < addDays(t, -7))); D.events = D.events.filter(e => e.d >= addDays(t, -30));
+  D.notices = D.notices.filter(n => n.t && !(n.until && n.until < addDays(t, -7))); D.events = D.events.filter(e => e.d >= addDays(t, -30)); D.polls = (D.polls || []).filter(p => !p.until || p.until >= addDays(t, -30)); if (D.duty && D.duty.over) for (const k of Object.keys(D.duty.over)) if (k < addDays(t, -7)) delete D.duty.over[k];
   const acts = diffLog(O, D), at = stamp();
   if (acts.length) D.log = [...acts.map(a => ({ at, by: AUTH.name, role: AUTH.role === 'teacher' ? 'teacher' : 'student', act: a })), ...(D.log || [])].slice(0, 80);
   D.updated = at;
@@ -311,6 +331,33 @@ $('#t_eList').addEventListener('click', e => { const ed = e.target.closest('[dat
   if (ed) { const v = D.events.find(x => x.id === ed.dataset.eed); if (!v) return; evId = v.id; setKind(v.kind || 'event'); $('#t_eTitle').value = v.title; $('#t_eD').value = v.d; $('#t_eTime').value = v.time || ''; $('#t_eNote').value = v.note || ''; $('#t_eRem').checked = !!v.remind; $('#t_eMode').textContent = 'правка события'; $('#t_eBtn').textContent = 'Готово'; $('#t_eCancel').hidden = false; $('#t_eForm').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   if (rm) confirmBtn(rm, 'Удалить?', () => { D.events = D.events.filter(x => x.id !== rm.dataset.erm); if (evId === rm.dataset.erm) resetEv(); renderEvents(); dirty() }) });
 
+// ---------- polls ----------
+let PRES = {};
+async function pollRes() { const u = D.visitsUrl, ids = (D.polls || []).map(p => p.id); if (!u || !ids.length) return; try { const j = await (await fetch(`${u}?a=results&ids=${ids.join(',')}`)).json(); if (j.ok) { PRES = j.res; renderPolls(true) } } catch (e) {} }
+function renderPolls(noFetch) { const L = [...(D.polls || [])].reverse();
+  $('#t_pList').innerHTML = L.length ? L.map(p => { const r = PRES[p.id] || {}, tot = Object.values(r).reduce((a, b) => a + b, 0);
+    return `<div class="t-item"><b>${esc(p.q)}</b><div class="t-acts"><button class="t-mini" data-prm="${esc(p.id)}" aria-label="Удалить">${I('trash')}</button></div><p>${p.opts.map((o, i) => `${esc(o)} — ${r[i] || 0}${tot ? ` (${Math.round((r[i] || 0) / tot * 100)}%)` : ''}`).join('\n')}</p><small>${tot} голосов${p.until ? ' · до ' + human(p.until) : ''}${D.visitsUrl ? '' : ' · сервер голосования не подключён'}</small></div>` }).join('')
+    : `<div class="t-empty">${I('list')}<b>Опросов нет</b><span>Создайте первый — он появится у всех на «Сейчас»</span></div>`;
+  if (!noFetch) pollRes() }
+$('#t_pForm').onsubmit = e => { e.preventDefault(); const q = $('#t_pQ').value.trim(), opts = $('#t_pO').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6);
+  if (!q || opts.length < 2) return toast('Нужен вопрос и минимум 2 варианта', 1);
+  D.polls.push({ id: 'p' + Date.now().toString(36), q, opts, ...($('#t_pU').value ? { until: $('#t_pU').value } : {}), at: stamp(), by: AUTH.name }); $('#t_pForm').reset(); renderPolls(true); dirty(); toast('Опрос готов — нажмите «Сохранить для всех»') };
+$('#t_pList').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) confirmBtn(b, 'Удалить?', () => { D.polls = D.polls.filter(p => p.id !== b.dataset.prm); renderPolls(true); dirty() }) });
+
+// ---------- duty ----------
+function dutyOn(d) { const Y = D.duty; if (!Y || !(Y.names || []).length) return null; if (Y.over && Y.over[d]) return Y.over[d]; if (!baseLessons(d).length) return [];
+  const per = Math.max(1, Math.min(4, +Y.per || 2)), st = Y.start || d; let k = 0; if (d >= st) { for (let x = st; x < d; x = addDays(x, 1)) if (baseLessons(x).length) k++ } else { for (let x = d; x < st; x = addDays(x, 1)) if (baseLessons(x).length) k-- }
+  const n = Y.names.length, out = []; for (let i = 0; i < Math.min(per, n); i++) out.push(Y.names[(((k * per + i) % n) + n) % n]); return out }
+function renderDutyP() { const Y = D.duty || {}; $('#t_yN').value = (Y.names || []).join('\n'); $('#t_yP').value = Y.per || 2; $('#t_yS').value = Y.start || today();
+  const rows = []; let d = today(); for (let i = 0; rows.length < 8 && i < 20; i++, d = addDays(d, 1)) { const a = dutyOn(d); if (a && a.length) rows.push(`<div class="t-item"><b>${WD[wdOf(d)]}, ${human(d)}${Y.over && Y.over[d] ? '<span class="t-tt gold">замена</span>' : ''}</b><div class="t-acts">${Y.over && Y.over[d] ? `<button class="t-mini" data-yrm="${d}">${I('x')} убрать замену</button>` : ''}</div><p>${a.map(esc).join(', ')}</p></div>`) }
+  $('#t_yPrev').innerHTML = rows.join('') || `<div class="t-empty">${I('users')}<b>Дежурство в столовой не задано</b><span>Впишите имена по очереди</span></div>` }
+$('#t_yForm').onsubmit = e => { e.preventDefault(); const names = $('#t_yN').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!names.length) { delete D.duty } else D.duty = { names, per: Math.max(1, Math.min(4, +$('#t_yP').value || 2)), start: $('#t_yS').value || today(), ...(D.duty && D.duty.over ? { over: D.duty.over } : {}) };
+  renderDutyP(); dirty(); toast('График обновлён — сохраните') };
+$('#t_yOB').onclick = () => { const d = $('#t_yOD').value, n = $('#t_yON').value.split(',').map(s => s.trim()).filter(Boolean); if (!d || !n.length) return toast('Укажите день и кто дежурит', 1); if (!D.duty) return toast('Сначала задайте график', 1);
+  D.duty.over = { ...(D.duty.over || {}), [d]: n }; $('#t_yON').value = ''; renderDutyP(); dirty() };
+$('#t_yPrev').addEventListener('click', e => { const b = e.target.closest('[data-yrm]'); if (!b) return; delete D.duty.over[b.dataset.yrm]; renderDutyP(); dirty() });
+
 // ---------- history ----------
 function renderLog() { if (!D) return; const L = (D.log || []).filter(l => !logMine || l.by === AUTH.name);
   $('#t_logList').innerHTML = L.length ? L.slice(0, 60).map(l => `<div class="t-log"><div class="av${l.role === 'teacher' ? '' : ' st'}">${esc(((l.by || '?').trim()[0] || '?').toUpperCase())}</div><div><b>${esc(l.by || '—')}</b> <small>${l.role === 'teacher' ? 'учитель' : 'староста'} · ${when(l.at)}</small><span>${esc(l.act)}</span></div></div>`).join('')
@@ -318,12 +365,12 @@ function renderLog() { if (!D) return; const L = (D.log || []).filter(l => !logM
 $('#t_lF').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; logMine = b.dataset.m === '1'; $$('#t_lF .t-chip').forEach(x => x.classList.toggle('on', x === b)); renderLog() };
 
 // ---------- shell ----------
-const VIEWS = [['day', 'changes', 'Изменения', 'refresh'], ['hw', 'hw', 'Домашка', 'book'], ['notes', 'notices', 'Объявления', 'megaphone'], ['events', 'events', 'События', 'calendar'], ['week', 'week', 'Расписание', 'week'], ['log', null, 'История', 'history']];
+const VIEWS = [['day', 'changes', 'Изменения', 'refresh'], ['hw', 'hw', 'Домашка', 'book'], ['notes', 'notices', 'Объявления', 'megaphone'], ['events', 'events', 'События', 'calendar'], ['polls', 'notices', 'Опросы', 'list'], ['duty', 'changes', 'Столовая', 'users'], ['week', 'week', 'Расписание', 'week'], ['log', null, 'История', 'history']];
 function buildTabs() { const V = VIEWS.filter(v => !v[1] || can(v[1]));
   $('#t_tabs').innerHTML = V.map((v, i) => `<button data-v="${v[0]}"${i === 0 ? ' class="on"' : ''}>${I(v[3])} ${v[2]}</button>`).join('');
   $$('.tview').forEach(x => x.classList.toggle('on', x.id === 't_v-' + V[0][0])) }
 $('#t_tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#t_tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.tview').forEach(v => v.classList.toggle('on', v.id === 't_v-' + b.dataset.v)); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }) };
-function renderAll() { renderSubjects(); if (can('changes')) renderDay(); if (can('hw')) renderHW(); if (can('week')) renderWeek(); if (can('notices')) renderNotes(); if (can('events')) renderEvents(); renderLog(); renderUpd() }
+function renderAll() { renderSubjects(); if (can('changes')) renderDay(); if (can('hw')) renderHW(); if (can('week')) renderWeek(); if (can('notices')) renderNotes(); if (can('events')) renderEvents(); if (can('notices')) renderPolls(); if (can('changes')) renderDutyP(); renderLog(); renderUpd() }
 async function reload() { await pull(); renderAll(); dirty() }
 function setUI() { const on = !!(AUTH && AUTH.token); tab.hidden = !on; document.getElementById('tabs').classList.toggle('t5', on);
   if (on) { const t = AUTH.role === 'teacher' || isAdm(); tab.innerHTML = `${I(t ? 'edit' : 'shield', 'tic')}<span>${isAdm() ? 'Панель' : t ? 'Учитель' : 'Староста'}</span>`;

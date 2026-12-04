@@ -179,7 +179,7 @@ qa.addEventListener('click', e => { const b = e.target.closest('[data-qa]'); if 
 
 // ---------- smart notifications ----------
 let swReg = null;
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => swReg = r).catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(r => swReg = r).catch(() => {});
 const canNotify = () => 'Notification' in window;
 function ntfUI() { const b = $('#ntfBtn'), st = $('#ntfState'); if (!b) return; const m = ME();
   if (!canNotify()) { b.hidden = true; st.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'На айфоне уведомления работают, если добавить сайт на экран «Домой» (Поделиться → На экран «Домой») и открыть оттуда' : 'Этот браузер не поддерживает уведомления'; return }
