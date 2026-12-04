@@ -371,5 +371,6 @@
    "done": false
   }
  ],
- "morning": "07:00"
+ "morning": "07:00",
+ "visitsUrl": "https://script.google.com/macros/s/AKfycbzwKKmVyasPkppgcguAltJFFZQyTeZ1d9tpUGuSRSczT5JBIHCMAlxeu_DKETWug6Gd/exec"
 }
