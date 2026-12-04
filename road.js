@@ -104,12 +104,12 @@ let WX = get('wx');
 function advice(cur) {
   const t = Math.round(cur.temperature_2m), f = Math.round(cur.apparent_temperature), w = cur.wind_speed_10m, k = WMO(cur.weather_code)[0];
   if (cur.weather_code >= 66 && cur.weather_code <= 67 || (t >= -3 && t <= 2 && (k === 'rain' || k === 'snow'))) return ['wow', 'Похоже на гололёд — иди аккуратно и не спеши!'];
-  if (f <= -20) return ['wow', `Ощущается как ${f}°! Шапка, шарф, варежки — без вариантов 🥶`];
-  if (k === 'snow') return ['yay', 'Идёт снег ❄️ Выходи на 5 минут раньше — дорогу заметает'];
-  if (k === 'storm') return ['wow', 'Гроза! Лучше переждать дома ⚡'];
-  if (k === 'rain') return ['focus', t > 0 ? 'Дождь — возьми зонт ☔' : 'Мокрый снег — обувь непромокаемую!'];
-  if (w >= 9) return ['focus', `Ветер ${Math.round(w)} м/с — застегнись повыше 💨`];
-  if (t <= -10) return ['wink', `${t}° — надень шапку и шарф 🧣`];
+  if (f <= -20) return ['wow', `Ощущается как ${f}°! Шапка, шарф, варежки — без вариантов`];
+  if (k === 'snow') return ['yay', 'Идёт снег Выходи на 5 минут раньше — дорогу заметает'];
+  if (k === 'storm') return ['wow', 'Гроза! Лучше переждать дома'];
+  if (k === 'rain') return ['focus', t > 0 ? 'Дождь — возьми зонт' : 'Мокрый снег — обувь непромокаемую!'];
+  if (w >= 9) return ['focus', `Ветер ${Math.round(w)} м/с — застегнись повыше`];
+  if (t <= -10) return ['wink', `${t}° — надень шапку и шарф`];
   if (t <= 0) return ['wink', 'Морозно, но красиво. Не забудь шапку!'];
   return ['proud', 'Отличная погода для прогулки до школы!'];
 }
@@ -134,7 +134,7 @@ function renderWx() {
     <svg class="hills" viewBox="0 0 400 56" preserveAspectRatio="none"><path d="M0 34 C60 14 120 40 190 24 C260 8 320 34 400 18 V56 H0Z" fill="rgba(233,240,251,.16)"/><path d="M0 44 C80 30 150 50 230 38 C300 28 350 44 400 36 V56 H0Z" fill="rgba(233,240,251,.28)"/></svg>
     <div class="in"><div><div class="ic">${icon(k, day)}</div><div class="tmp">${Math.round(c.temperature_2m) > 0 ? '+' : ''}${Math.round(c.temperature_2m)}°</div><div class="ds">${desc}</div><div class="fe">ощущается ${Math.round(c.apparent_temperature)}° · Казань, Горки</div></div>
       <div class="fox">${window.Mascot && Mascot.emote ? Mascot.emote(em) : ''}</div><div class="say">${esc(say)}</div></div>
-    <div class="chips"><span class="chip">💨 <b>${Math.round(c.wind_speed_10m)}</b> м/с</span><span class="chip">💧 <b>${c.relative_humidity_2m}</b>%</span><span class="chip">🌅 ${sr}</span><span class="chip">🌇 ${ss}</span></div>
+    <div class="chips"><span class="chip">${Icon('wind')} <b>${Math.round(c.wind_speed_10m)}</b> м/с</span><span class="chip">${Icon('droplet')} <b>${c.relative_humidity_2m}</b>%</span><span class="chip">${Icon('sunrise')} ${sr}</span><span class="chip">${Icon('sunset')} ${ss}</span></div>
     <div class="hrs">${hrs.map(h => `<div class="hr${h.t === schoolHour + ':00' ? ' sch' : ''}">${h.t.slice(11, 16)}${icon(WMO(h.code)[0], !!h.day, false)}<b>${Math.round(h.temp) > 0 ? '+' : ''}${Math.round(h.temp)}°</b>${h.pp ? `<span style="font-size:10px;color:#9fc2ff">${h.pp}%</span>` : ''}</div>`).join('')}</div>
     <div class="upd">Open-Meteo · обновлено в ${new Date(WX.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: TZ })}</div>`;
 }
@@ -198,7 +198,7 @@ function TileMap(el, pts, from, to) {
       <path d="${d}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12" opacity=".7"/>
       <circle class="rpulse" cx="${A[0]}" cy="${A[1]}" r="8" fill="#5aa9ff"/><circle cx="${A[0]}" cy="${A[1]}" r="8" fill="#5aa9ff" stroke="#fff" stroke-width="3"/>
       <g transform="translate(${B[0]} ${B[1]})"><path d="M0 0 C-14 -16 -14 -32 0 -34 C14 -32 14 -16 0 0Z" fill="#ff3b47" stroke="#fff" stroke-width="2.5"/><text y="-19" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Unbounded,sans-serif">42</text></g>
-      <g id="mfox"><circle r="13" fill="#fff" stroke="#ff3b47" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="15">🦊</text></g>`;
+      <g id="mfox"><circle r="14" fill="#fff" stroke="#ff3b47" stroke-width="2.5"/><g transform="translate(-10 -9) scale(.42)"><path d="M6 14 L2 0 L18 9Z M42 14 L46 0 L30 9Z" fill="#e8532c"/><path d="M24 6 C38 6 46 16 44 26 L24 44 L4 26 C2 16 10 6 24 6Z" fill="#e8532c"/><path d="M24 22 C16 22 10 30 12 34 L24 44 L36 34 C38 30 32 22 24 22Z" fill="#fffaf3"/><circle cx="17" cy="21" r="3" fill="#2a1712"/><circle cx="31" cy="21" r="3" fill="#2a1712"/><ellipse cx="24" cy="33" rx="3.5" ry="2.5" fill="#2a1712"/></g></g>`;
     const path = ov.querySelector('#rpath'), fox = ov.querySelector('#mfox'), L = path.getTotalLength ? path.getTotalLength() : 0;
     cancelAnimationFrame(raf);
     const step = t => { if (!el.isConnected) return; if (L) { foxT = (foxT + (RM ? 0 : 1 / 600)) % 1; const q = path.getPointAtLength(L * foxT); fox.setAttribute('transform', `translate(${q.x} ${q.y})`) } raf = requestAnimationFrame(step) };
@@ -234,17 +234,17 @@ function renderRoad(msg) {
   if (!R) {
     el.innerHTML = `${head}<div class="trip" style="--dur:9s"><span class="lab">ДОМ → ШКОЛА</span><div class="hm">${HOME}</div><div class="sc">${SCH}</div><div class="path"></div><div class="gnd"></div><div class="walker">${WALKER}</div></div>
       <p class="note">${msg ? esc(msg) : 'Покажу, сколько идти пешком, когда выходить к первому уроку и маршрут на карте.'}</p>
-      <div class="acts"><button class="pri" id="rGo">📍 Построить от меня</button><a href="${ya()}" target="_blank" rel="noopener">Яндекс Карты</a></div>
+      <div class="acts"><button class="pri" id="rGo">${Icon('locate')} Построить от меня</button><a href="${ya()}" target="_blank" rel="noopener">Яндекс Карты</a></div>
       <p class="note">Геопозиция нужна один раз и хранится только на этом телефоне. Для расчёта маршрута координаты отправляются в OpenStreetMap.</p>`;
   } else {
     const L = leaveInfo(R.dur), km = R.dist < 1000 ? Math.round(R.dist / 10) * 10 + ' м' : (R.dist / 1000).toFixed(1).replace('.', ',') + ' км', steps = Math.round(R.dist / .7);
     const dur = Math.max(5, Math.min(14, L.walk / 2.5));
     el.innerHTML = `${head}<div class="big"><div><b>${L.walk + L.winter}</b>${plural(L.walk + L.winter, 'минута', 'минуты', 'минут')}</div><div><b>${km}</b>пешком</div><div><b>${(steps / 1000).toFixed(1).replace('.', ',')}k</b>шагов</div></div>
       <div class="leave${L.late ? ' late' : ''}">${L.html}</div>
-      <div class="trip" style="--dur:${dur}s"><span class="lab">${HOMEPT ? 'ДОМ' : 'ТЫ'} → ШКОЛА</span><span class="lab2">${L.winter ? `❄️ +${L.winter} мин на снег` : ''}</span><div class="hm">${HOME}</div><div class="sc">${SCH}</div><div class="path"></div><div class="gnd"></div>
+      <div class="trip" style="--dur:${dur}s"><span class="lab">${HOMEPT ? 'ДОМ' : 'ТЫ'} → ШКОЛА</span><span class="lab2">${L.winter ? `${Icon('snowflake')} +${L.winter} мин на снег` : ''}</span><div class="hm">${HOME}</div><div class="sc">${SCH}</div><div class="path"></div><div class="gnd"></div>
         ${Array.from({ length: 9 }, (_, i) => `<i class="fp" style="left:${12 + i * 9}%;bottom:${i % 2 ? 7 : 10}px"></i>`).join('')}${Array.from({ length: 12 }, (_, i) => `<i class="tf" style="left:${(i * 29) % 100}%;animation-duration:${3 + i % 4}s;animation-delay:-${i * .5}s"></i>`).join('')}<div class="walker">${WALKER}</div></div>
       <div class="rmap" id="rmap"><div class="ld">Загружаю карту…</div></div>
-      <div class="acts"><button id="rGo">↻ Обновить от меня</button>${HOMEPT ? '<button id="rForget">Забыть дом</button>' : '<button id="rHome">🏠 Это мой дом</button>'}<a class="pri" href="${ya(R.from)}" target="_blank" rel="noopener">Вести в Яндекс Картах</a></div>
+      <div class="acts"><button id="rGo">${Icon('refresh')} Обновить</button>${HOMEPT ? '<button id="rForget">Забыть дом</button>' : `<button id="rHome">${Icon('home')} Это мой дом</button>`}<a class="pri" href="${ya(R.from)}" target="_blank" rel="noopener">Вести в Яндекс Картах</a></div>
       <p class="note">${R.real ? 'Маршрут пешком по данным OpenStreetMap' : 'Сервис маршрутов не ответил — показал примерно, по прямой с поправкой'}${SP && SP.exact ? '' : '. Точка школы примерная'}. ${HOMEPT ? 'Считаю от сохранённого дома (только на этом телефоне).' : ''}</p>`;
     requestAnimationFrame(() => { const m = $('#rmap'); if (m) TileMap(m, R.line, R.from, R.to) });
   }

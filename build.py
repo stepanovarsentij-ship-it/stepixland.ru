@@ -70,6 +70,24 @@ def build(alarm):
             L += ['BEGIN:VEVENT', f"UID:{day}-{l['n']}@stepixland.ru", f'DTSTAMP:{stamp}', f"DTSTART:{utc(day, l['st'])}", f"DTEND:{utc(day, l['en'])}",
                   f"SUMMARY:{esc(l['s'] + (' · каб. ' + l['r'] if l['r'] else ''))}", f"LOCATION:{esc('каб. ' + l['r'] if l['r'] else '')}", f'DESCRIPTION:{esc(desc)}',
                   'BEGIN:VALARM', 'ACTION:DISPLAY', f"DESCRIPTION:{esc(l['s'] + ' · каб. ' + (l['r'] or '—'))}", f'TRIGGER:-PT{alarm}M', 'END:VALARM', 'END:VEVENT']
+    # class events (контрольные, мероприятия, напоминания) from the teacher/starosta panel
+    KIND = {'test': 'Контрольная', 'sam': 'Самостоятельная', 'event': 'Мероприятие', 'date': 'Важная дата', 'remind': 'Напоминание'}
+    for e in D.get('events', []):
+        try: d = dt.date.fromisoformat(e['d'])
+        except Exception: continue
+        if not (today - dt.timedelta(days=1) <= d <= today + dt.timedelta(days=60)): continue
+        title = f"{KIND.get(e.get('kind'), 'Событие')}: {e.get('title', '')}"
+        ev = ['BEGIN:VEVENT', f"UID:ev-{e.get('id', e['d'])}@stepixland.ru", f'DTSTAMP:{stamp}', f"SUMMARY:{esc(title)}"]
+        if e.get('note'): ev.append(f"DESCRIPTION:{esc(e['note'])}")
+        if e.get('time'):
+            h, m = map(int, e['time'].split(':')); end = (h * 60 + m + 45)
+            ev += [f"DTSTART:{utc(d, e['time'])}", f"DTEND:{utc(d, f'{min(end // 60, 23):02d}:{end % 60 if end // 60 < 24 else 59:02d}')}"]
+            trig = 'TRIGGER:-PT30M'
+        else:
+            ev += [f'DTSTART;VALUE=DATE:{d:%Y%m%d}', f'DTEND;VALUE=DATE:{d + dt.timedelta(days=1):%Y%m%d}', 'TRANSP:TRANSPARENT']
+            trig = 'TRIGGER:-PT5H'   # all-day: the evening before at 19:00
+        if e.get('remind'): ev += ['BEGIN:VALARM', 'ACTION:DISPLAY', f'DESCRIPTION:{esc(title)}', trig, 'END:VALARM']
+        L += ev + ['END:VEVENT']
     L.append('END:VCALENDAR')
     return '\r\n'.join(fold(x) for x in L) + '\r\n'
 
