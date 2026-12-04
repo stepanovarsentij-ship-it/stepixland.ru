@@ -341,7 +341,7 @@ label{font-size:13px;color:var(--soft);display:grid;gap:4px}
     <div class="sec">Прогресс</div><div class="card prog" id="prog"></div>
     <div class="sec">Ачивки</div><div class="card" id="achs"></div>
     <div class="sec">Мой профиль</div>
-    <div class="card"><form class="f" id="nameForm"><label>Как тебя зовут<input id="nameIn" maxlength="30" autocomplete="given-name" placeholder="Имя"></label><button class="btn">Сохранить</button></form></div>
+    <div class="card"><form class="f" id="nameForm"><label>Как тебя зовут<input id="nameIn" maxlength="30" autocomplete="given-name" placeholder="Имя"></label><p class="note" style="margin:0">Имя и время входа видят классный руководитель и администратор сайта.</p><button class="btn">Сохранить</button></form></div>
     <div class="sec">Напоминания</div>
     <div class="card">
       <div class="lbl">Подпишись на календарь — айфон будет напоминать о каждом уроке с кабинетом, а утром пришлёт сводку. Обновляется сам.</div>
@@ -373,7 +373,7 @@ label{font-size:13px;color:var(--soft);display:grid;gap:4px}
     <div class="roles"><button type="button" class="role" data-role="student"><span class="ri"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/><path d="M22 9v6"/></svg></span><b>Ученик</b><small>Расписание, ДЗ, напоминания</small></button>
     <button type="button" class="role" data-role="teacher"><span class="ri"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>Учитель</b><small>Панель и управление классом</small></button></div></div>
   <div class="hstep" data-step="student"><div class="kick">староста // ученик</div><h3>Как тебя зовут?</h3><p>Имя увидишь только ты — оно нужно, чтобы я здоровался и помнил твои отметки.</p>
-    <form class="f" id="helloForm"><input id="helloIn" maxlength="30" autocomplete="given-name" placeholder="Например, Иван" required><button class="btn">Войти</button><button type="button" class="hback" data-role="teacher" style="color:var(--ink)">Я староста — войти с кодом</button><button type="button" class="hback" data-back>← Назад</button></form></div>
+    <form class="f" id="helloForm"><input id="helloIn" maxlength="30" autocomplete="given-name" placeholder="Например, Иван" required><p class="herr" style="color:var(--soft);display:block;font-size:12.5px;line-height:1.4">Пиши своё настоящее имя: имя и время входа видят классный руководитель и администратор сайта.</p><button class="btn">Войти</button><button type="button" class="hback" data-role="teacher" style="color:var(--ink)">Я староста — войти с кодом</button><button type="button" class="hback" data-back>← Назад</button></form></div>
   <div class="hstep" data-step="teacher"><div class="kick">староста // вход по коду</div><h3>Вход по коду</h3><p>Для учителя и старост класса. Введите имя и личный код — он выдаётся лично.</p>
     <form class="f" id="t_loginForm"><input id="t_lName" maxlength="40" autocomplete="username" placeholder="Имя и отчество" required><input id="t_lCode" type="password" autocomplete="current-password" placeholder="Личный код" required>
     <p class="herr" id="t_lErr"></p><button class="btn" id="t_lBtn">Войти</button><button type="button" class="hback" data-back>← Назад</button></form></div>

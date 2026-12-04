@@ -343,7 +343,7 @@ async function unlock(name, code) { if (!window.crypto || !crypto.subtle) throw 
   const T = await r.json(), base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']); let nameMiss = false;
   for (const e of T.entries || []) { try { const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub(e.salt), iterations: T.iter || 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const P = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(e.iv) }, k, ub(e.ct))));
-    if (normName(P.name) === normName(name)) return P; nameMiss = true } catch (x) {} }
+    if (P.role === 'admin') continue; if (normName(P.name) === normName(name)) return P; nameMiss = true } catch (x) {} }
   throw new Error(nameMiss ? 'name' : 'code') }
 function openLogin() { if (window.siteHello) window.siteHello('teacher') }
 const lf = document.getElementById('t_loginForm');

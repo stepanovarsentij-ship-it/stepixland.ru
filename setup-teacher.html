@@ -75,10 +75,10 @@ $('#f').onsubmit=async e=>{e.preventDefault();if(!PERMS().length)return say('О�
     const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
     const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify({name,token:tok,role:ROLE,perms:PERMS()})));
-    let sha,entries=[];const cur=await fetch(API+'?t='+Date.now(),{headers:H,cache:'no-store'});
-    if(cur.ok){const j=await cur.json();sha=j.sha;if($('#keep').checked){try{entries=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))).entries||[]}catch(x){}}}
+    let sha,entries=[],OLD={};const cur=await fetch(API+'?t='+Date.now(),{headers:H,cache:'no-store'});
+    if(cur.ok){const j=await cur.json();sha=j.sha;try{OLD=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}catch(x){}if($('#keep').checked)entries=(OLD.entries||[]).slice();else entries=(OLD.entries||[]).filter(x=>x.id&&x.id[0]==='a')}
     entries.push({salt:b64(salt),iv:b64(iv),ct:b64(ct)});
-    const body=JSON.stringify({v:1,iter:ITER,entries},null,1)+'\n';
+    const body=JSON.stringify({...OLD,v:1,iter:ITER,entries},null,1)+'\n';
     const put=await fetch(API,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({message:'Вход учителя: обновлён зашифрованный ключ',content:btoa(String.fromCharCode(...enc.encode(body))),...(sha?{sha}:{})})});
     if(!put.ok)throw new Error('GitHub не принял файл (ошибка '+put.status+'). Проверьте, что у ключа есть Contents: Read and write.');
     $('#tok').value='';$('#code').value='';$('#code2').value='';

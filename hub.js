@@ -191,7 +191,7 @@ async function notify(title, body) { try { if (!canNotify() || Notification.perm
 $('#ntfBtn') && ($('#ntfBtn').onclick = async () => { const m = ME(); if (Notification.permission === 'granted' && m.ntf !== false) { m.ntf = false; save(); return ntfUI() }
   const p = await Notification.requestPermission(); m.ntf = p === 'granted'; save(); ntfUI(); if (p === 'granted') notify('Уведомления включены', 'Стар сообщит о новых ДЗ, заменах и важных объявлениях') });
 function inToast(msg) { const el = $('#t_toast'); if (!el) return; el.textContent = msg; el.className = 't-toast show'; clearTimeout(inToast.t); inToast.t = setTimeout(() => el.className = 't-toast', 3600) }
-function onData(s) { roleBadge(); const m = ME(), t = today(), tm = addDays(t, 1);
+function onData(s) { roleBadge(); visit(s); const m = ME(), t = today(), tm = addDays(t, 1);
   const snap = { hw: (s.hw || []).map(h => h.id), nt: notices(s).map(n => n.id + '|' + (n.at || '')), ch: JSON.stringify((s.changes || []).filter(c => c.d === t || c.d === tm)), ev: (s.events || []).map(e => e.id) };
   const old = m.snap; m.snap = snap; save();
   if (old) { const msgs = [];
@@ -202,6 +202,15 @@ function onData(s) { roleBadge(); const m = ME(), t = today(), tm = addDays(t, 1
     if (msgs.length) { inToast(msgs[0][0] + (msgs.length > 1 ? ` и ещё ${msgs.length - 1}` : '')); if (document.hidden) msgs.slice(0, 3).forEach(([a, b]) => notify(a, b)) } }
   renderNotices(s); badge() }
 setInterval(() => { if (window.siteReload) window.siteReload() }, 4 * 60e3);
+
+// ---------- журнал входов (только имя, роль, тип устройства и время; ученикам об этом сказано на экране входа) ----------
+const dev = () => { const u = navigator.userAgent; return /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'другое' };
+function sid() { try { let v = localStorage.getItem('starosta_sid'); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 16); localStorage.setItem('starosta_sid', v) } return v } catch (e) { return 'nosid' } }
+function visit(s) { const url = s && s.visitsUrl, m = ME(); if (!url || !/^https:\/\/script\.google\.com\//.test(url) || !m.name) return;
+  let last = 0; try { last = +sessionStorage.getItem('starosta_v') || 0 } catch (e) {} if (Date.now() - last < 10 * 60e3) return;
+  const r = window.Teacher && Teacher.isOn() ? (Teacher.role() === 'teacher' ? 'teacher' : 'starosta') : 'student';
+  try { sessionStorage.setItem('starosta_v', Date.now()) } catch (e) {}
+  fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: 'v', name: m.name, role: r, dev: dev(), sid: sid() }) }).catch(() => {}) }
 
 // ---------- profile: role badge + logout ----------
 const lo = $('#logoutBtn');
