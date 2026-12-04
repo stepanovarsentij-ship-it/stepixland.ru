@@ -85,7 +85,7 @@ code.k{display:block;padding:12px;border-radius:12px;background:#0f0f12;border:1
 
 <!-- app -->
 <section id="main" hidden>
-  <div class="top"><img src="logo-plain.svg" alt=""><div><div class="kick">староста // управление</div><h1 id="hi">Обзор</h1></div><div class="me"><button class="gh" id="rf" title="Обновить">Обновить</button><button class="gh" id="lo">Выйти</button></div></div>
+  <div class="top"><img src="logo-plain.svg" alt=""><div><div class="kick">староста // управление</div><h1 id="hi">Обзор</h1></div><div class="me"><button class="gh" id="edit">Править сайт</button><button class="gh" id="rf" title="Обновить">Обновить</button><button class="gh" id="lo">Выйти</button></div></div>
   <nav class="tabs" id="tabs"><button data-v="ov" class="on">Обзор</button><button data-v="vis">Посещения</button><button data-v="chg">Изменения</button><button data-v="acc">Доступы</button><button data-v="set">Настройки</button></nav>
 
   <div class="view on" id="v-ov">
@@ -109,13 +109,22 @@ code.k{display:block;padding:12px;border-radius:12px;background:#0f0f12;border:1
 
   <div class="view" id="v-acc">
     <div class="card"><h2>Доступы к панели</h2><div id="accs"></div><p class="hint">Отзыв убирает вход по коду. Чтобы ключ точно перестал работать, удалите его и в <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:var(--ink)">настройках GitHub</a>.</p></div>
+    <form class="card" id="ef" hidden><h2 id="eT">Изменить права</h2>
+      <label class="l" for="eC">Личный код этого человека</label><input id="eC" type="password" required autocomplete="off" placeholder="Код, который вы ему выдали">
+      <label class="l">Кто это</label><div class="seg" id="eR"><button type="button" data-r="student" class="on">Ученик-староста</button><button type="button" data-r="teacher">Учитель</button></div>
+      <label class="l">Права</label><div class="perms" id="eP">
+        <label class="pc"><input type="checkbox" value="hw"> Домашка</label><label class="pc"><input type="checkbox" value="notices"> Объявления</label>
+        <label class="pc"><input type="checkbox" value="changes"> Замены и отмены</label><label class="pc"><input type="checkbox" value="events"> События и напоминания</label>
+        <label class="pc"><input type="checkbox" value="week"> Постоянное расписание</label></div>
+      <p class="hint">Ключ GitHub останется прежним — код нужен, чтобы расшифровать и заново зашифровать запись.</p>
+      <p class="err" id="eE"></p><div class="row"><button class="btn" id="eB">Сохранить права</button><button class="gh" type="button" id="eX">Отмена</button></div></form>
     <form class="card" id="af"><h2>Новый доступ</h2>
       <label class="l" for="aN">Имя (как будет вводить)</label><input id="aN" required placeholder="Например: Маша">
       <label class="l">Кто это</label><div class="seg" id="aR"><button type="button" data-r="student" class="on">Ученик-староста</button><button type="button" data-r="teacher">Учитель</button></div>
       <label class="l">Права</label><div class="perms" id="aP">
         <label class="pc"><input type="checkbox" value="hw" checked> Домашка</label><label class="pc"><input type="checkbox" value="notices" checked> Объявления</label>
         <label class="pc"><input type="checkbox" value="changes" checked> Замены и отмены</label><label class="pc"><input type="checkbox" value="events" checked> События и напоминания</label>
-        <label class="pc"><input type="checkbox" value="week"> Постоянное расписание</label></div>
+        <label class="pc"><input type="checkbox" value="week" checked> Постоянное расписание</label></div>
       <label class="l" for="aC">Личный код для этого человека</label><input id="aC" type="password" required autocomplete="new-password">
       <label class="l" for="aT">Ключ GitHub для этого человека</label><input id="aT" type="password" required autocomplete="off" placeholder="github_pat_…">
       <p class="hint">Лучше отдельный ключ на каждого: так доступ можно отозвать у одного человека.</p>
@@ -192,6 +201,7 @@ $('#sf').onsubmit=async e=>{e.preventDefault();const n=$('#sN').value.trim(),c=$
   catch(x){A=null;$('#sE').textContent=x.message||'Не получилось'}
   $('#sB').disabled=false;$('#sB').textContent='Создать вход'};
 $('#lo').onclick=logout;
+$('#edit').onclick=()=>{try{localStorage.setItem('starosta_admin',JSON.stringify({name:A.name,token:A.token,role:'admin',perms:['changes','hw','week','notices','events']}));const me=JSON.parse(localStorage.getItem('starosta_me')||'{}');if(!me.name){me.name=A.name;localStorage.setItem('starosta_me',JSON.stringify({done:{},mine:[],al:5,...me}))}}catch(e){}open('./?teacher','_blank')};
 
 // ---- data ----
 let V=[],DATA=null,COMMITS=[];
@@ -246,20 +256,34 @@ async function loadTJ(){const f=await getFile('teacher.json');TJ=f.json||{v:1,it
 function renderAcc(){if(!TJ)return;const known=Object.fromEntries((IDX.items||[]).map(x=>[x.id,x]));
   $('#accs').innerHTML=TJ.entries.map((e,i)=>{const k=e.id&&known[e.id];const nm=k?k.name:'Запись без подписи',role=k?k.role:'?';
     return `<div class="acc"><div class="av ${role==='student'?'s':role==='?'?'u':''}">${esc((nm[0]||'?').toUpperCase())}</div><div><b>${esc(nm)}</b> ${k?`<span class="tag ${role==='student'?'starosta':role}">${role==='student'?'староста':ROLE[role]}</span>`:''}<small>${k?(k.perms||[]).map(p=>({hw:'ДЗ',notices:'объявления',changes:'замены',events:'события',week:'расписание'}[p]||p)).join(' · ')||'полный доступ':'создана до админки — подпишите, чтобы знать, чья она'}${k&&k.at?' · с '+fmt(k.at,{day:'numeric',month:'short'}):''}</small></div>
-    <div class="row">${k?'':`<button class="gh" data-sign="${i}">Подписать</button>`}${role==='admin'?'':`<button class="gh" data-rev="${i}">Отозвать</button>`}</div></div>`}).join('')||`<div class="empty">${I('lock')}<span>Доступов нет</span></div>`}
-$('#accs').addEventListener('click',async e=>{const s=e.target.closest('[data-sign]'),r=e.target.closest('[data-rev]');
+    <div class="row">${k?'':`<button class="gh" data-sign="${i}">Подписать</button>`}${role==='admin'?'':`<button class="gh" data-ed="${i}">Изменить права</button><button class="gh" data-rev="${i}">Отозвать</button>`}</div></div>`}).join('')||`<div class="empty">${I('lock')}<span>Доступов нет</span></div>`}
+let eI=-1,eRole='student';
+$('#eR').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;eRole=b.dataset.r;$$('#eR button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#eX').onclick=()=>{$('#ef').hidden=true;eI=-1};
+$('#ef').onsubmit=async e=>{e.preventDefault();$('#eE').textContent='';const en=TJ.entries[eI];if(!en)return;const perms=$$('#eP input:checked').map(i=>i.value);if(!perms.length)return $('#eE').textContent='Отметьте хотя бы одно право';
+  $('#eB').disabled=true;$('#eB').textContent='Проверяю код…';
+  try{let P;try{P=await open_(en,$('#eC').value)}catch(_){throw new Error('Код не подходит к этой записи')}
+    P.role=eRole;P.perms=perms;const id=en.id||('x'+rnd(6));TJ.entries[eI]={id,...await seal(P,$('#eC').value)};
+    IDX.items=(IDX.items||[]).filter(x=>x.id!==id);IDX.items.push({id,name:P.name,role:eRole,perms,at:Date.now()});
+    await saveTJ('Обновлены доступы');$('#ef').hidden=true;$('#eC').value='';toast(`Права для «${P.name}» обновлены. Им нужно выйти и войти заново`)}
+  catch(x){$('#eE').textContent=x.message||'Не получилось'}
+  $('#eB').disabled=false;$('#eB').textContent='Сохранить права'};
+$('#accs').addEventListener('click',async e=>{const s=e.target.closest('[data-sign]'),r=e.target.closest('[data-rev]'),ed=e.target.closest('[data-ed]');
+  if(ed){eI=+ed.dataset.ed;const k=(IDX.items||[]).find(x=>x.id===TJ.entries[eI].id);$('#eT').textContent='Изменить права'+(k?': '+k.name:'');eRole=k&&k.role==='teacher'?'teacher':'student';
+    $$('#eR button').forEach(x=>x.classList.toggle('on',x.dataset.r===eRole));$$('#eP input').forEach(i=>i.checked=k?(k.perms||[]).includes(i.value)||!(k.perms||[]).length:true);
+    $('#ef').hidden=false;$('#ef').scrollIntoView({behavior:'smooth',block:'start'});$('#eC').focus();return}
   if(s){const i=+s.dataset.sign,nm=prompt('Чья это запись? Введите имя (например, Ульяна Игоревна)');if(!nm)return;const role=confirm('Это учитель? (ОК — учитель, Отмена — староста)')?'teacher':'student';
     const en=TJ.entries[i];en.id=en.id||'x'+rnd(6);IDX.items=(IDX.items||[]).filter(x=>x.id!==en.id);IDX.items.push({id:en.id,name:nm.trim(),role,perms:role==='teacher'?['hw','notices','changes','events','week']:['hw','notices','changes','events'],at:null});await saveTJ('Обновлены доступы');}
   if(r){if(!r.classList.contains('warn')){r.classList.add('warn');r.textContent='Точно?';setTimeout(()=>{r.classList.remove('warn');r.textContent='Отозвать'},3000);return}
     const i=+r.dataset.rev,en=TJ.entries[i];TJ.entries.splice(i,1);if(en.id)IDX.items=(IDX.items||[]).filter(x=>x.id!==en.id);await saveTJ('Обновлены доступы');toast('Доступ отозван. Не забудьте удалить ключ в GitHub')}});
 async function saveTJ(msg){try{TJ.idx=await seal(IDX,CODE);const j=await putFile('teacher.json',TJ,TJsha,msg);TJsha=j.content.sha;saveSess();renderAcc()}catch(e){toast('Не сохранилось — обновите и повторите',1);await loadTJ();renderAcc()}}
-$('#aR').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;aRole=b.dataset.r;$$('#aR button').forEach(x=>x.classList.toggle('on',x===b));$$('#aP input').forEach(i=>i.checked=aRole==='teacher'||i.value!=='week')};
+$('#aR').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;aRole=b.dataset.r;$$('#aR button').forEach(x=>x.classList.toggle('on',x===b));};
 $('#af').onsubmit=async e=>{e.preventDefault();const n=$('#aN').value.trim(),c=$('#aC').value,t=$('#aT').value.trim(),perms=$$('#aP input:checked').map(i=>i.value);$('#aE').textContent='';
   if(c.length<8||!/\d/.test(c)||!/\D/.test(c))return $('#aE').textContent='Код: от 8 символов, буквы и цифры';if(!perms.length)return $('#aE').textContent='Отметьте хотя бы одно право';
   $('#aB').disabled=true;$('#aB').textContent='Шифрую…';
   try{const chk=await fetch(API,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});if(!chk.ok)throw new Error('Ключ GitHub не подходит к репозиторию');
     await loadTJ();const id='e'+rnd(8);TJ.entries.push({id,...await seal({name:n,token:t,role:aRole,perms},c)});IDX.items=[...(IDX.items||[]),{id,name:n,role:aRole,perms,at:Date.now()}];
-    await saveTJ('Обновлены доступы');$('#af').reset();$$('#aP input').forEach(i=>i.checked=i.value!=='week');toast(`Доступ для «${n}» создан. Код передайте лично`)}
+    await saveTJ('Обновлены доступы');$('#af').reset();$$('#aP input').forEach(i=>i.checked=true);toast(`Доступ для «${n}» создан. Код передайте лично`)}
   catch(x){$('#aE').textContent=x.message||'Не получилось'}
   $('#aB').disabled=false;$('#aB').textContent='Создать доступ'};
 

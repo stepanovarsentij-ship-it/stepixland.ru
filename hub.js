@@ -208,7 +208,7 @@ const dev = () => { const u = navigator.userAgent; return /iPad/.test(u) ? 'iPad
 function sid() { try { let v = localStorage.getItem('starosta_sid'); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 16); localStorage.setItem('starosta_sid', v) } return v } catch (e) { return 'nosid' } }
 function visit(s) { const url = s && s.visitsUrl, m = ME(); if (!url || !/^https:\/\/script\.google\.com\//.test(url) || !m.name) return;
   let last = 0; try { last = +sessionStorage.getItem('starosta_v') || 0 } catch (e) {} if (Date.now() - last < 10 * 60e3) return;
-  const r = window.Teacher && Teacher.isOn() ? (Teacher.role() === 'teacher' ? 'teacher' : 'starosta') : 'student';
+  const r = window.Teacher && Teacher.isOn() ? ({ teacher: 'teacher', admin: 'admin' }[Teacher.role()] || 'starosta') : 'student';
   try { sessionStorage.setItem('starosta_v', Date.now()) } catch (e) {}
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: 'v', name: m.name, role: r, dev: dev(), sid: sid() }) }).catch(() => {}) }
 

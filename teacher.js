@@ -15,10 +15,11 @@ const MON = ['января', 'февраля', 'марта', 'апреля', 'м
 const KINDS = { test: ['Контрольная', 'target'], sam: ['Самостоятельная', 'edit'], event: ['Мероприятие', 'users'], date: ['Важная дата', 'star'], remind: ['Напоминание', 'bell'] };
 let AUTH = null, D = null, ORIG = '', SHA = '', day = '', wday = 1, hwF = 'up', editId = null, noteId = null, evId = null, evKind = 'event', loaded = false, logMine = false;
 try { AUTH = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) {}
-const norm = a => { if (!a || !a.token) return null; a.role = a.role || 'teacher'; a.perms = Array.isArray(a.perms) && a.perms.length ? a.perms.filter(p => ALL.includes(p)) : (a.role === 'teacher' ? ALL.slice() : ['hw', 'notices', 'changes', 'events']); return a };
+const norm = a => { if (!a || !a.token) return null; a.role = a.role || 'teacher'; a.perms = a.role === 'admin' ? ALL.slice() : Array.isArray(a.perms) && a.perms.length ? a.perms.filter(p => ALL.includes(p)) : (a.role === 'teacher' ? ALL.slice() : ['hw', 'notices', 'changes', 'events']); return a };
 AUTH = norm(AUTH);
 const can = p => !!(AUTH && AUTH.perms.includes(p));
 const roleName = () => AUTH && AUTH.role === 'teacher' ? 'Учитель' : 'Староста';
+const isAdm = () => AUTH && AUTH.role === 'admin';
 
 // ---------- styles ----------
 const css = document.createElement('style'); css.textContent = `
@@ -195,7 +196,7 @@ async function push() {
   D.changes = D.changes.filter(c => c.d >= addDays(t, -14)); D.hw = D.hw.filter(h => h.d >= addDays(t, -60));
   D.notices = D.notices.filter(n => n.t && !(n.until && n.until < addDays(t, -7))); D.events = D.events.filter(e => e.d >= addDays(t, -30));
   const acts = diffLog(O, D), at = stamp();
-  if (acts.length) D.log = [...acts.map(a => ({ at, by: AUTH.name, role: AUTH.role, act: a })), ...(D.log || [])].slice(0, 80);
+  if (acts.length) D.log = [...acts.map(a => ({ at, by: AUTH.name, role: AUTH.role === 'teacher' ? 'teacher' : 'student', act: a })), ...(D.log || [])].slice(0, 80);
   D.updated = at;
   const r = await fetch(API, { method: 'PUT', headers: { ...hdr(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `${roleName()}: ${acts.slice(0, 3).join('; ') || 'правки'} (${AUTH.name})`, content: b64enc(JSON.stringify(D, null, 1) + '\n'), sha: SHA, branch: 'main' }) });
   if (r.status === 409 || r.status === 422) throw new Error('conflict'); if (r.status === 401 || r.status === 403) throw new Error('auth'); if (!r.ok) throw new Error('http ' + r.status);
@@ -325,9 +326,9 @@ $('#t_tabs').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 function renderAll() { renderSubjects(); if (can('changes')) renderDay(); if (can('hw')) renderHW(); if (can('week')) renderWeek(); if (can('notices')) renderNotes(); if (can('events')) renderEvents(); renderLog(); renderUpd() }
 async function reload() { await pull(); renderAll(); dirty() }
 function setUI() { const on = !!(AUTH && AUTH.token); tab.hidden = !on; document.getElementById('tabs').classList.toggle('t5', on);
-  if (on) { const t = AUTH.role === 'teacher'; tab.innerHTML = `${I(t ? 'edit' : 'shield', 'tic')}<span>${t ? 'Учитель' : 'Староста'}</span>`;
+  if (on) { const t = AUTH.role === 'teacher' || isAdm(); tab.innerHTML = `${I(t ? 'edit' : 'shield', 'tic')}<span>${isAdm() ? 'Панель' : t ? 'Учитель' : 'Староста'}</span>`;
     $('#t_kick').textContent = t ? 'староста // учитель' : 'староста // панель старосты'; $('#t_ttl').textContent = t ? 'Панель' : 'Староста';
-    $('#t_role').innerHTML = `${I(t ? 'edit' : 'shield')} ${esc(AUTH.name)} · ${t ? 'учитель' : 'староста'}`; buildTabs() }
+    $('#t_role').innerHTML = `${I(t ? 'edit' : 'shield')} ${esc(AUTH.name)} · ${isAdm() ? 'полный доступ' : t ? 'учитель' : 'староста'}`; buildTabs() }
   if (link) link.innerHTML = on ? `${I(AUTH.role === 'teacher' ? 'edit' : 'shield')} Открыть панель` : `${I('lock')} Вход по коду (учитель, староста)` }
 async function open() { if (!AUTH) return openLogin(); if (loaded) return; loaded = true;
   day = today(); if (wdOf(day) === 7) day = addDays(day, 1); wday = Math.min(wdOf(day), 6);
@@ -343,7 +344,7 @@ async function unlock(name, code) { if (!window.crypto || !crypto.subtle) throw 
   const T = await r.json(), base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']); let nameMiss = false;
   for (const e of T.entries || []) { try { const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub(e.salt), iterations: T.iter || 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const P = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(e.iv) }, k, ub(e.ct))));
-    if (P.role === 'admin') continue; if (normName(P.name) === normName(name)) return P; nameMiss = true } catch (x) {} }
+    if (normName(P.name) === normName(name)) return P; nameMiss = true } catch (x) {} }
   throw new Error(nameMiss ? 'name' : 'code') }
 function openLogin() { if (window.siteHello) window.siteHello('teacher') }
 const lf = document.getElementById('t_loginForm');

@@ -45,7 +45,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
       <label class="pc"><input type="checkbox" value="notices" checked> Объявления и важные уведомления</label>
       <label class="pc"><input type="checkbox" value="changes" checked> Замены, отмены, кабинеты</label>
       <label class="pc"><input type="checkbox" value="events" checked> События и напоминания классу</label>
-      <label class="pc"><input type="checkbox" value="week"> Постоянное расписание недели</label>
+      <label class="pc"><input type="checkbox" value="week" checked> Постоянное расписание недели</label>
     </div>
     <label for="code">Личный код</label><input id="code" type="password" required autocomplete="new-password">
     <small>Не короче 8 символов, буквы и цифры. Не используйте дату рождения.</small>
@@ -63,7 +63,7 @@ const b64=u=>{let o='';for(const x of new Uint8Array(u))o+=String.fromCharCode(x
 const say=(t,ok)=>{$('#msg').textContent=t;$('#msg').className='msg '+(ok?'ok':'bad')};
 let ROLE='student';const PERMS=()=>[...document.querySelectorAll('#perms input:checked')].map(i=>i.value);
 $('#role').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;ROLE=b.dataset.r;document.querySelectorAll('#role button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('#perms input').forEach(i=>i.checked=ROLE==='teacher'?true:i.value!=='week');$('#keep').checked=true};
+  $('#keep').checked=true};
 $('#keep').checked=true;
 $('#f').onsubmit=async e=>{e.preventDefault();if(!PERMS().length)return say('Отметьте хотя бы одно право.');const name=$('#name').value.trim(),code=$('#code').value,tok=$('#tok').value.trim();
   if(code!==$('#code2').value)return say('Коды не совпадают.');
