@@ -1,6 +1,6 @@
 {
  "title": "Староста",
- "updated": "2026-12-06T23:34:36+03:00",
+ "updated": "2026-12-06T23:35:46+03:00",
  "tz": "Europe/Moscow",
  "bells": [
   [
@@ -380,9 +380,25 @@
  ],
  "morning": "07:00",
  "visitsUrl": "https://script.google.com/macros/s/AKfycbzwKKmVyasPkppgcguAltJFFZQyTeZ1d9tpUGuSRSczT5JBIHCMAlxeu_DKETWug6Gd/exec",
- "notices": [],
+ "notices": [
+  {
+   "id": "nmxcawol0oxq",
+   "t": "Завтра классный час первым уроком.",
+   "title": "Классный час",
+   "until": "2026-12-07",
+   "imp": true,
+   "at": "2026-12-06T23:35:42+03:00",
+   "by": "Арсентий"
+  }
+ ],
  "events": [],
  "log": [
+  {
+   "at": "2026-12-06T23:35:46+03:00",
+   "by": "Арсентий",
+   "role": "student",
+   "act": "важное объявление: «Классный час»"
+  },
   {
    "at": "2026-12-06T23:34:36+03:00",
    "by": "Арсентий",
