@@ -1,6 +1,6 @@
 {
  "title": "Староста",
- "updated": "2026-12-04T08:52:19+03:00",
+ "updated": "2026-12-06T23:34:36+03:00",
  "tz": "Europe/Moscow",
  "bells": [
   [
@@ -369,8 +369,26 @@
    "d": "2026-12-10",
    "t": "рис.201 дочертить",
    "done": false
+  },
+  {
+   "id": "tmxcauzp1",
+   "s": "Алгебра",
+   "d": "2026-12-07",
+   "t": "п.18 стр.98-99,№414(б,г,д),415(б,г,е),416(б,г,",
+   "done": false
   }
  ],
  "morning": "07:00",
- "visitsUrl": "https://script.google.com/macros/s/AKfycbzwKKmVyasPkppgcguAltJFFZQyTeZ1d9tpUGuSRSczT5JBIHCMAlxeu_DKETWug6Gd/exec"
+ "visitsUrl": "https://script.google.com/macros/s/AKfycbzwKKmVyasPkppgcguAltJFFZQyTeZ1d9tpUGuSRSczT5JBIHCMAlxeu_DKETWug6Gd/exec",
+ "notices": [],
+ "events": [],
+ "log": [
+  {
+   "at": "2026-12-06T23:34:36+03:00",
+   "by": "Арсентий",
+   "role": "student",
+   "act": "добавил(а) ДЗ: Алгебра к 7 декабря"
+  }
+ ],
+ "polls": []
 }
