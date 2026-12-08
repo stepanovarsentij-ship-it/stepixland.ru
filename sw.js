@@ -1,6 +1,6 @@
 /* Service worker «Старосты»: офлайн-режим и системные уведомления.
    Оболочка сайта — «показать из памяти, обновить в фоне»; data.json — сначала сеть (4 с), иначе последняя сохранённая копия. */
-const V = 'stp-v5', SHELL = ['./', 'index.html', 'icons.js', 'mascot.js', 'teacher.js', 'hub.js', 'extras.js', 'help.js', 'road.js', 'logo.svg', 'logo-plain.svg', 'icon-192.png', 'manifest.webmanifest'];
+const V = 'stp-v6', SHELL = ['./', 'index.html', 'icons.js', 'mascot.js', 'teacher.js', 'hub.js', 'extras.js', 'helprx.js', 'help.js', 'road.js', 'logo.svg', 'logo-plain.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const keyOf = req => { const u = new URL(req.url); u.search = ''; return u.toString() };

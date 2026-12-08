@@ -12,12 +12,14 @@
     <linearGradient id="rMug" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f7"/><stop offset=".6" stop-color="#d9dbe3"/><stop offset="1" stop-color="#a9acb8"/></linearGradient>
     <linearGradient id="rTree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf7a"/><stop offset="1" stop-color="#14663d"/></linearGradient>
     <radialGradient id="rSnow" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6ea"/></radialGradient>
-    <linearGradient id="fScarf" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="200" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#f4f4f6"/><stop offset=".1" stop-color="#f4f4f6"/><stop offset=".1" stop-color="#3ee08f"/><stop offset=".2" stop-color="#3ee08f"/></linearGradient>
+    <radialGradient id="rAura" cx=".5" cy=".55" r=".5"><stop offset=".3" stop-color="#b59bff" stop-opacity=".6"/><stop offset=".65" stop-color="#6f8dff" stop-opacity=".22"/><stop offset="1" stop-color="#5aa9ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rStone" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#c4bfcc"/><stop offset=".55" stop-color="#8a8594"/><stop offset="1" stop-color="#55515e"/></linearGradient>
+    <linearGradient id="rCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a46"/><stop offset="1" stop-color="#15151b"/></linearGradient>
     <filter id="rGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="rSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
   </defs>`;
   const FUR = '#e4502c', INK = '#2a1712', RED = '#ff3b47';
-  let ACC = [];   // unlocked + equipped accessories: scarf, glasses, cap, goldphones, crown
+  let ACC = [];   // unlocked + equipped accessories: drip, shades, wcap, sixseven, aura, moai
 
   // ---------- face ----------
   function eye(x, y, k, s) {
@@ -75,16 +77,41 @@
       return `<path d="M${sh} 184 C${sh + s * 20} 210 ${sh + s * 18} 260 ${sh + s * 6} 290 L${sh - s * 18} 290 C${sh - s * 14} 250 ${sh - s * 20} 212 ${sh - s * 26} 188 Z" fill="url(#rRed2)"/>`;
     };
     const L = arms === 'wave' ? 'down' : arms === 'cheer' ? 'up' : arms, R = arms === 'wave' || arms === 'cheer' ? 'up' : arms;
-    const has = k => ACC.includes(k), PH = has('goldphones') ? 'url(#rGold)' : RED;
-    const scarf = has('scarf') ? `<path d="M104 174 C118 194 182 194 196 174 L200 188 C184 208 116 208 100 188 Z" fill="url(#fScarf)"/><path d="M168 194 l8 42 l17 -3 l-7 -42 z" fill="url(#fScarf)"/><path d="M176 236 l2 8 M181 235 l2 8 M186 234 l2 8 M191 233 l2 8" stroke="#3ee08f" stroke-width="2"/>` : '';
-    const glasses = has('glasses') ? `<g><rect x="107" y="93" width="38" height="29" rx="10" fill="rgba(15,15,25,.38)" stroke="#111" stroke-width="4"/><rect x="155" y="93" width="38" height="29" rx="10" fill="rgba(15,15,25,.38)" stroke="#111" stroke-width="4"/><path d="M145 103 h10" stroke="#111" stroke-width="4"/><path d="M113 99 l10 -3 M161 99 l10 -3" stroke="#fff" stroke-width="2.5" opacity=".55" stroke-linecap="round"/></g>` : '';
-    const top = hat ? '' : has('crown') ? `<path d="M116 66 L120 32 L137 50 L150 22 L163 50 L180 32 L184 66 Z" fill="url(#rGold)" stroke="#b8862f" stroke-width="2" stroke-linejoin="round"/><circle cx="150" cy="44" r="4.5" fill="${RED}"/><circle cx="128" cy="56" r="3" fill="#5aa9ff"/><circle cx="172" cy="56" r="3" fill="#3ee08f"/>`
-      : has('cap') ? `<path d="M104 72 C104 34 196 34 196 72 Z" fill="#1c1c24"/><path d="M180 64 q38 0 44 14 q-22 4 -46 -4z" fill="#26262e"/><rect x="100" y="62" width="100" height="13" rx="6.5" fill="#2b2b33"/><text x="150" y="58" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="15" fill="${RED}">S</text>` : '';
+    // гардероб за уровни: мемные вещи (drip-цепь, пиксельные очки, кепка задом, 6-7, аура, моаи)
+    const has = k => ACC.includes(k), PH = RED;
+    const drip = has('drip') ? `<g><path d="M108 184 C114 226 186 226 192 184" stroke="#7a5210" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+      <path d="M108 184 C114 226 186 226 192 184" stroke="url(#rGold)" stroke-width="5.2" fill="none" stroke-dasharray="6 2.4" stroke-linecap="round"/>
+      <path d="M150 215 v6" stroke="#b8862f" stroke-width="3"/><circle cx="150" cy="232" r="12.5" fill="url(#rGold)" stroke="#7a5210" stroke-width="2"/><circle cx="150" cy="232" r="9" fill="none" stroke="#fff" stroke-opacity=".5"/>
+      <text x="150" y="237.5" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="14" fill="#a3192a">S</text><path d="M142 225 q3 -4 8 -4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>
+      <path class="r-spark" d="M163 219 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#fff"/></g>` : '';
+    const PIX = ['################', '#ww####..#ww####', '#w#####..#w#####', '.#####....#####.', '..###......###..'];
+    const shades = has('shades') ? `<g><rect x="78" y="92" width="26" height="6" fill="#0b0b10"/><rect x="196" y="92" width="26" height="6" fill="#0b0b10"/>${PIX.map((row, j) => [...row].map((c, i) => c === '.' ? '' :
+      `<rect${c === 'w' ? ' class="r-glint"' : ''} x="${102 + i * 6}" y="${92 + j * 6}" width="6.3" height="6.3" fill="${c === 'w' ? '#fff' : '#0b0b10'}"/>`).join('')).join('')}</g>` : '';
+    const cap = has('wcap') ? `<path d="M110 42 C114 8 186 8 190 42 Z" fill="#1f1f27" stroke="#0e0e12" stroke-width="1.5"/><path d="M118 30 C128 16 172 16 182 30" stroke="#fff" stroke-opacity=".12" stroke-width="2" fill="none"/>
+      <path d="M96 78 C94 18 206 18 204 78 Z" fill="url(#rCap)" stroke="#0e0e12" stroke-width="1.5"/><path d="M150 33 V76 M122 40 C116 52 114 64 114 76 M178 40 C184 52 186 64 186 76" stroke="#000" stroke-opacity=".35" stroke-width="1.4" fill="none"/><circle cx="150" cy="33" r="3.6" fill="#3a3a46"/>
+      <path d="M132 78 C132 56 168 56 168 78 Z" fill="url(#fFur)"/><path d="M132 78 C132 56 168 56 168 78" stroke="#0e0e12" stroke-width="1.5" fill="none"/><rect x="131" y="59" width="38" height="5.5" rx="2" fill="#111"/>${[137, 143, 149, 155, 161].map(x => `<circle cx="${x}" cy="61.8" r="1.1" fill="#8a8a95"/>`).join('')}
+      <rect x="94" y="71" width="112" height="9" rx="4.5" fill="#2b2b33"/><text x="184" y="60" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="18" fill="url(#rGold)" stroke="#3a2a08" stroke-width="1" transform="rotate(12 184 54)">W</text>
+      <path d="M106 56 q4 -16 18 -24" stroke="#fff" stroke-opacity=".22" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : '';
+    const top = hat ? '' : cap;
     const hats = {
       santa: `<path d="M110 66 C116 24 170 6 210 30 C196 36 190 50 192 66 Z" fill="url(#rRed)"/><circle cx="213" cy="31" r="10" fill="url(#rSnow)"/><rect x="102" y="56" width="100" height="18" rx="9" fill="url(#rSnow)" transform="rotate(-4 152 65)"/>`,
       beanie: `<path d="M108 70 C108 28 192 28 192 70 Z" fill="#26262e"/><path d="M110 52 C130 46 170 46 190 52" stroke="${RED}" stroke-width="5" fill="none"/><rect x="102" y="58" width="96" height="16" rx="7" fill="#33333d"/><circle cx="150" cy="30" r="10" fill="${RED}"/>`
     };
-    return `<g class="r-bot">
+    const aura = has('aura') ? `<g class="r-aura"><ellipse cx="150" cy="168" rx="134" ry="146" fill="url(#rAura)"/>
+      ${[[60, 0], [236, -1.2], [96, -2.1], [206, -.6], [150, -1.7]].map(([x, d]) => `<circle class="r-aurap" cx="${x}" cy="250" r="${3 + (x % 3)}" fill="#c9b6ff" style="animation-delay:${d}s"/>`).join('')}</g>
+` : '';
+    const auraT = has('aura') ? `<text class="r-aurat" x="150" y="24" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="16" fill="#e2d6ff" stroke="#3b2290" stroke-width="3.5" paint-order="stroke">+1000 aura</text>` : '';
+    const n67 = (t, x, cls) => `<text class="${cls}" x="${x}" y="66" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="38" fill="url(#rGold)" stroke="#6e4a0c" stroke-width="3" paint-order="stroke">${t}</text>`;
+    const six7 = has('sixseven') ? `<g>${n67('6', 36, 'r-six')}${n67('7', 266, 'r-seven')}</g>` : '';
+    const moai = has('moai') ? `<g class="r-moai"><ellipse cx="263" cy="287" rx="30" ry="5" fill="#000" opacity=".35"/>
+      <path d="M241 287 L243 232 C243 212 252 200 264 200 C277 200 285 211 284 230 L286 287 Z" fill="url(#rStone)" stroke="#34313b" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M244 214 C250 206 260 204 268 205" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M246 228 h14" stroke="#3d3a45" stroke-width="5" stroke-linecap="round"/><path class="r-brow" d="M267 228 h15" stroke="#3d3a45" stroke-width="5" stroke-linecap="round"/>
+      <path d="M248 236 h11 M269 236 h11" stroke="#24212a" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M263 229 L258.5 255 Q264 259.5 269.5 255 L265.5 229 Z" fill="#9b96a6" stroke="#34313b" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M254 266 h20" stroke="#24212a" stroke-width="3.2" stroke-linecap="round"/><path d="M253 275 q11 6 22 0" stroke="#5c5866" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M279 248 l-4 9 l3 7 M247 270 l4 6" stroke="#4a4652" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M247 242 L246 282" stroke="#fff" stroke-opacity=".14" stroke-width="3"/></g>` : '';
+    return `${aura}<g class="r-bot">
       <ellipse cx="150" cy="284" rx="100" ry="10" fill="#000" opacity=".35" filter="url(#rSoft)"/>
       <g class="r-tailw"><g class="r-tail"><path d="M96 262 C60 270 26 248 22 214 C18 186 36 166 52 172 C46 196 60 226 100 236 Z" fill="url(#fFur)"/><path d="M22 214 C18 186 36 166 52 172 C46 184 44 196 48 206 C38 206 28 210 22 214Z" fill="url(#fCream)"/></g></g>
       <path d="M100 178 C96 150 120 140 150 140 C180 140 204 150 200 178 Z" fill="#7a1220"/>
@@ -95,7 +122,7 @@
       <path d="M106 258 h88 a8 8 0 0 1 8 8 v24 h-104 v-24 a8 8 0 0 1 8 -8z" fill="#a3192a"/>
       <path d="M190 206 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8z" fill="#fff" opacity=".92"/>
       ${phones === 'neck' ? `<path d="M106 186 C112 206 188 206 194 186" stroke="#26262e" stroke-width="7" fill="none"/><ellipse cx="104" cy="190" rx="12" ry="15" fill="#2b2b33"/><ellipse cx="104" cy="190" rx="6" ry="8" fill="${PH}"/><ellipse cx="196" cy="190" rx="12" ry="15" fill="#2b2b33"/><ellipse cx="196" cy="190" rx="6" ry="8" fill="${PH}"/>` : ''}
-      ${scarf}
+      ${drip}
       ${L !== 'up' ? sleeve(-1, L) : ''}${R !== 'up' ? sleeve(1, R) : ''}
       <ellipse cx="150" cy="178" rx="42" ry="8" fill="#000" opacity=".28" filter="url(#rSoft)"/>
       <g class="r-head">
@@ -107,11 +134,11 @@
         <ellipse cx="112" cy="134" rx="9" ry="5" fill="#ff6b7a" opacity=".35"/><ellipse cx="188" cy="134" rx="9" ry="5" fill="#ff6b7a" opacity=".35"/>
         ${face(eyes)}
         ${phones === 'head' ? `<rect x="62" y="98" width="24" height="44" rx="11" fill="#2b2b33"/><rect x="66" y="104" width="7" height="32" rx="3.5" fill="${PH}"/><rect x="214" y="98" width="24" height="44" rx="11" fill="#2b2b33"/><rect x="227" y="104" width="7" height="32" rx="3.5" fill="${PH}"/>` : ''}
-        ${glasses}
+        ${shades}
         ${hat ? hats[hat] : ''}${top}
       </g>
       ${L === 'up' ? sleeve(-1, 'up') : ''}${R === 'up' ? sleeve(1, 'up') : ''}
-    </g>`;
+    </g>${moai}${six7}${auraT}`;
   }
 
   const snow = (n = 14) => Array.from({ length: n }, (_, i) => `<circle class="r-flake" cx="${(i * 53) % 300}" cy="-10" r="${1.3 + (i % 3)}" fill="#fff" opacity=".8" style="animation-delay:-${(i * .43).toFixed(2)}s;animation-duration:${5 + (i % 4)}s"/>`).join('');
@@ -172,6 +199,12 @@
     .r-note{animation:rNote 3s ease-in-out infinite}@keyframes rNote{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
     .r-eq rect{transform-box:fill-box;transform-origin:50% 100%;animation:rEq .6s ease-in-out infinite alternate}@keyframes rEq{from{transform:scaleY(.3)}to{transform:scaleY(1.6)}}
     .r-gg text{animation:rGG 1.6s ease-in-out infinite alternate}@keyframes rGG{to{transform:translateY(-6px);opacity:.75}}
+    .r-glint{animation:rGlint 3.2s ease-in-out infinite}@keyframes rGlint{0%,70%,100%{opacity:1}80%{opacity:.15}}
+    .r-aura{transform-box:fill-box;transform-origin:center;animation:rAura 2.6s ease-in-out infinite}@keyframes rAura{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+    .r-aurap{animation:rAuraP 3.2s ease-in infinite}@keyframes rAuraP{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-190px);opacity:0}}
+    .r-aurat{animation:rAuraT 4s ease-out infinite}@keyframes rAuraT{0%,15%{opacity:0;transform:translateY(16px)}30%,75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-8px)}}
+    .r-six,.r-seven{animation:r67 1s ease-in-out infinite}.r-seven{animation-delay:-.5s}@keyframes r67{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}
+    .r-brow{transform-box:fill-box;transform-origin:0 50%;animation:rBrow 3.4s ease-in-out infinite}@keyframes rBrow{0%,55%,100%{transform:none}63%,88%{transform:translateY(-6px) rotate(-12deg)}}
     @media (prefers-reduced-motion:reduce){.r-scene *{animation:none!important}}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 

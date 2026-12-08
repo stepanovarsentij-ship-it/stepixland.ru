@@ -613,8 +613,8 @@ function renderWeek(){const t=now(),wd=wdOf(t.date),mon=addDays(t.date,(wd===7?1
   $('#wk').innerHTML=h+'</div>'}
 
 // ---- progress: XP, levels, streak, achievements, wardrobe (all local to this device) ----
-ME.act=ME.act||{};ME.ach=ME.ach||{};ME.fl=ME.fl||{};if(!Array.isArray(ME.wear))ME.wear=null;
-const LEVELS=[[0,'Новичок',null,''],[50,'Ученик','scarf','Шарф'],[150,'Хорошист','glasses','Очки'],[300,'Отличник','cap','Кепка'],[500,'Староста','goldphones','Золотые наушники'],[800,'Легенда','crown','Корона']];
+ME.act=ME.act||{};ME.ach=ME.ach||{};ME.fl=ME.fl||{};if(!Array.isArray(ME.wear)||ME.wear.some(k=>['scarf','glasses','cap','goldphones','crown'].includes(k)))ME.wear=null;
+const LEVELS=[[0,'Новичок',null,''],[50,'Ученик','drip','Цепь «drip»'],[150,'Хорошист','shades','Пиксельные очки'],[300,'Отличник','wcap','Кепка задом'],[500,'Староста','sixseven','Цифры 6-7'],[800,'Легенда','aura','+1000 к ауре'],[1200,'Мифический','moai','Моаи-кореш']];
 const ACH=[['first','checkCircle','Первая галочка','Отметь первое задание',p=>p.done>=1],['ten','layers','Десятка','10 заданий',p=>p.done>=10],['fifty','dumbbell','Полтинник','50 заданий',p=>p.done>=50],
   ['s3','flame','В ритме','Стрик 3 дня',p=>p.best>=3],['s7','bolt','Неделя огня','Стрик 7 дней',p=>p.best>=7],['s30','trophy','Машина','Стрик 30 дней',p=>p.best>=30],
   ['test','target','Готов к бою','Сделай задание к контрольной',()=>ME.fl.test],['early','sunrise','Ранняя пташка','Отметь до 8 утра',()=>ME.fl.early],['night','moon','Ночной режим','Отметь после 22:00',()=>ME.fl.night],
@@ -736,7 +736,7 @@ setDMode(dMode);renderAll();setInterval(()=>{renderNow();renderNY();renderTL()},
 <script src="teacher.js"></script>
 <script src="hub.js"></script>
 <script src="extras.js"></script>
-<script src="help.js"></script>
+<script src="helprx.js"></script><script src="help.js"></script>
 <script src="road.js"></script>
 </body>
 </html>
