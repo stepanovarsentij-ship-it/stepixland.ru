@@ -22,7 +22,15 @@ const css = document.createElement('style'); css.textContent = `
 .duty{display:flex;align-items:center;gap:14px}.duty .di{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgba(62,224,143,.14);color:var(--mint);font-size:22px}
 .duty b{display:block;font-weight:800;font-size:16px}.duty span{color:var(--soft);font-size:13px}.duty.me .di{background:linear-gradient(145deg,var(--red),var(--red2));color:#fff;animation:hot 1.8s ease-in-out infinite}
 .focus{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
-.fring{position:relative;width:132px;height:132px}.fring svg.r{width:132px;height:132px;transform:rotate(-90deg)}.fring .fx{position:absolute;inset:16px;border-radius:50%;overflow:hidden}
+.fring{position:relative;width:132px;height:132px}.fring svg.r{width:132px;height:132px;transform:rotate(-90deg)}.fring .fx{position:absolute;inset:20px;border-radius:50%;overflow:hidden}
+#fArc{filter:drop-shadow(0 0 5px rgba(255,90,70,.55));transition:stroke .4s}#fTip{fill:#fff;filter:drop-shadow(0 0 6px #ffb26a);opacity:0;transition:opacity .4s}
+#fSec{stroke:#ffe2b0;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 3px rgba(255,210,140,.8))}#fSecT{stroke:rgba(255,255,255,.1);opacity:0;transition:opacity .4s}.focus.run #fSecT,.focus.pz #fSecT{opacity:1}#fSecDot{fill:#fff;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 3px #fff)}
+.focus.run #fSec,.focus.pz #fSec{opacity:1}.focus.run #fSecDot{opacity:1}.focus.brk #fSec{stroke:#b6f5d4;filter:drop-shadow(0 0 3px rgba(62,224,143,.8))}
+.focus.run #fTip{animation:fPulse 1.6s ease-in-out infinite}@keyframes fPulse{50%{filter:drop-shadow(0 0 13px #ffb26a) drop-shadow(0 0 4px #fff)}}
+.focus.run #fTip,.focus.pz #fTip{opacity:1}.focus.pz #fTip{animation:fBlink 1.2s ease-in-out infinite}.focus.pz #fArc{opacity:.55}
+.focus.brk #fArc{stroke:url(#fG2);filter:drop-shadow(0 0 5px rgba(62,224,143,.55))}.focus.brk #fTip{filter:drop-shadow(0 0 6px #3ee08f)}
+.focus.low #fArc{animation:fLow 1s ease-in-out infinite}.focus.low #fTip{fill:#ffd0d3;filter:drop-shadow(0 0 8px #ff3b47)}.focus.low .fring b{color:#ff8a92}
+@keyframes fBlink{50%{opacity:.25}}@keyframes fLow{50%{filter:drop-shadow(0 0 12px rgba(255,59,71,.95))}}
 .fring b{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:800 18px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .focus .fm{display:flex;gap:4px;margin:8px 0}.focus .fm button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--soft);border-radius:10px;padding:7px 4px;font-size:12px;font-weight:700}.focus .fm button.on{background:#fff;color:#111}
 .focus .fa{display:flex;gap:6px}.focus .fa .btn{flex:1;padding:11px}.focus .st{color:var(--soft);font-size:13px}
@@ -92,17 +100,35 @@ function renderDuty() { const t = today(), tm = (() => { let d = addDays(t, 1); 
 // ---------- focus timer ----------
 const MODES = { '25': [25, 5], '15': [15, 3], '45': [45, 10] };
 const hwView = $('#v-hw'); let fT = null;
-if (hwView) { const box = document.createElement('div'); box.innerHTML = `<div class="sec">Фокус со Старом</div><div class="card focus" id="focus"><div class="fring"><svg class="r" viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="fArc" cx="66" cy="66" r="60" fill="none" stroke="url(#fG)" stroke-width="8" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="0"/><defs><linearGradient id="fG"><stop offset="0" stop-color="#f5c76a"/><stop offset="1" stop-color="#ff3b47"/></linearGradient></defs></svg><div class="fx" id="fFox"></div><b id="fTime">25:00</b></div>
+if (hwView) { const box = document.createElement('div'); box.innerHTML = `<div class="sec">Фокус со Старом</div><div class="card focus" id="focus"><div class="fring"><svg class="r" viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="fArc" cx="66" cy="66" r="60" fill="none" stroke="url(#fG)" stroke-width="8" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="0"/><circle id="fSecT" cx="66" cy="66" r="51" fill="none" stroke-width="3.5"/><circle id="fSec" cx="66" cy="66" r="51" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="320.4" stroke-dashoffset="0"/><circle id="fSecDot" cx="66" cy="117" r="3.2"/><circle id="fTip" cx="66" cy="126" r="5"/><defs><linearGradient id="fG"><stop offset="0" stop-color="#f5c76a"/><stop offset="1" stop-color="#ff3b47"/></linearGradient><linearGradient id="fG2"><stop offset="0" stop-color="#3ee08f"/><stop offset="1" stop-color="#5aa9ff"/></linearGradient></defs></svg><div class="fx" id="fFox"></div><b id="fTime">25:00</b></div>
   <div><div class="st" id="fSt">Убери телефон, включи таймер — Стар посидит рядом</div><div class="fm" id="fMode"><button data-m="15">15/3</button><button data-m="25" class="on">25/5</button><button data-m="45">45/10</button></div>
   <div class="fa"><button class="btn" id="fGo">${I('arrowR')} Старт</button><button class="btn ghost" id="fRe" aria-label="Сброс">${I('refresh')}</button></div><div class="st" id="fCnt" style="margin-top:6px"></div></div></div>`;
   hwView.append(...box.children) }
 const F = () => { const m = ME(); m.focus = m.focus || { mode: '25' }; return m.focus };
 function beep() { try { const A = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach((t, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(.0001, A.currentTime + t); g.gain.exponentialRampToValueAtTime(.2, A.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + t + .16); o.connect(g).connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + .2) }) } catch (e) {} if (navigator.vibrate) navigator.vibrate([120, 80, 120]) }
+// плавное кольцо: дуга перерисовывается каждый кадр, при сбросе/смене фазы — мягко «доливается»
+let fShown = 1, fRaf = 0, fLast = 0;
+function fProg() { const f = F(), [w, br] = MODES[f.mode], ph = f.phase || 'idle', total = (ph === 'break' ? br : w) * 60e3;
+  const left = ph === 'idle' ? total : f.paused ? f.left : f.end - Date.now(); return { f, ph, left, p: Math.max(0, Math.min(1, left / total)) } }
+function fArc() { const a = $('#fArc'); if (!a) return false; const { f, ph, left, p } = fProg(), d = p - fShown;
+  const now = performance.now(), dt = Math.min(.25, (now - (fLast || now - 16)) / 1000); fLast = now;
+  fShown = Math.abs(d) > .004 ? fShown + d * (1 - Math.exp(-dt / .14)) : p; const arc = 377 * fShown, t = fShown * 2 * Math.PI;
+  a.style.strokeDashoffset = (377 - arc).toFixed(2); a.style.opacity = fShown < .003 ? 0 : '';
+  const tip = $('#fTip'); tip.setAttribute('cx', (66 + 60 * Math.cos(t)).toFixed(2)); tip.setAttribute('cy', (66 + 60 * Math.sin(t)).toFixed(2));
+  // внутреннее «секундное» кольцо: за каждую минуту убывает целиком — движение видно сразу
+  const sp = ph === 'idle' ? 1 : left <= 0 ? 0 : ((left - 1) % 60e3 + 1) / 60e3, st = sp * 2 * Math.PI;
+  $('#fSec').style.strokeDashoffset = (320.4 * (1 - sp)).toFixed(2);
+  const sd = $('#fSecDot'); sd.setAttribute('cx', (66 + 51 * Math.cos(st)).toFixed(2)); sd.setAttribute('cy', (66 + 51 * Math.sin(st)).toFixed(2));
+  const box = $('#focus'), on = ph !== 'idle'; box.classList.toggle('run', on && !f.paused); box.classList.toggle('pz', on && !!f.paused);
+  box.classList.toggle('brk', ph === 'break'); box.classList.toggle('low', ph === 'work' && !f.paused && left < 60e3);
+  return (on && !f.paused) || fShown !== p }
+function fKick() { if (!fRaf) fLast = 0, fRaf = requestAnimationFrame(function loop() { fRaf = fArc() && !document.hidden ? requestAnimationFrame(loop) : 0 }) }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#focus')) fKick() });
 function fRender() { if (!$('#focus')) return; const f = F(), [w, br] = MODES[f.mode], now = Date.now();
   let phase = f.phase || 'idle', left = phase === 'idle' ? w * 60e3 : f.paused ? f.left : f.end - now;
   if (phase !== 'idle' && !f.paused && left <= 0) { if (phase === 'work') { f.sessions = (f.sessions || 0) + 1; const d = today(); f.day = f.day === d ? f.day : d; f.today = (f.dayKey === d ? f.today || 0 : 0) + 1; f.dayKey = d; f.phase = 'break'; f.end = now + br * 60e3; beep(); toast('Фокус-сессия засчитана! +5 XP, теперь перерыв'); if (window.siteRender) window.siteRender() } else { f.phase = 'idle'; beep(); toast('Перерыв окончен — готов к новой сессии?') } save(); return fRender() }
   const total = (phase === 'break' ? br : w) * 60e3, p = Math.max(0, Math.min(1, left / total)), mm = Math.floor(left / 60e3), ss = Math.floor(left % 60e3 / 1000);
-  $('#fTime').textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`; $('#fArc').setAttribute('stroke-dashoffset', (377 * (1 - p)).toFixed(1));
+  $('#fTime').textContent = `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`; fArc(); fKick();
   const em = phase === 'work' ? (f.paused ? 'wink' : 'focus') : phase === 'break' ? 'love' : 'yay'; if ($('#fFox').dataset.em !== em && window.Mascot) { $('#fFox').dataset.em = em; $('#fFox').innerHTML = Mascot.emote(em) }
   $('#fSt').textContent = phase === 'work' ? (f.paused ? 'Пауза. Стар ждёт' : 'Фокус! Стар следит, чтобы ты не отвлекался') : phase === 'break' ? 'Перерыв — разомнись и попей воды' : 'Убери телефон, включи таймер — Стар посидит рядом';
   $('#fGo').innerHTML = phase === 'idle' ? `${I('arrowR')} Старт` : f.paused ? `${I('arrowR')} Дальше` : `${I('clock')} Пауза`;
